@@ -144,7 +144,9 @@ Never expose private API keys in frontend JavaScript or public repositories.
 
 ## 👩‍💻 Developer
 
-**Ayesha Waheed,Esha khurram,Amna Imran**
+**Ayesha Waheed
+  Esha khurram
+  Amna Imran**
 
 Project: NexaMind AI – Multi-Agent Intelligent Assistant
 
