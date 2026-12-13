@@ -2824,8 +2824,9 @@
           `
           : '';
 
-        const headerBadgeTitle = msg.isSwarm ? 'NexaMind Swarm Orchestrator' : agent.name;
-        const headerBadgeColor = msg.isSwarm ? '#DDD6FE' : agent.accent;
+        // Keep the visible chat experience conversational; specialist routing stays internal.
+        const headerBadgeTitle = 'NexaMind';
+        const headerBadgeColor = '#C4B5FD';
 
         return `
           <div class="chat-msg-enter flex items-start gap-3">
@@ -3038,10 +3039,12 @@ Keep the conversation coherent across turns. Answer the user's actual request, n
       };
 
       try {
-        const replyMarkdown = await callGeminiWithRetry(payload);
-        const routingReason = state.routingMode === 'manual'
-          ? `Manually routed to ${chosenAgent.name}`
-          : (isFollowUp ? `Continued multi-turn context with ${chosenAgent.name}` : classification.reason);
+        const rawReply = await callGeminiWithRetry(payload);
+        // Remove accidental internal routing/debug lines if the model ever echoes them.
+        const replyMarkdown = rawReply
+          .replace(/^\\s*(?:Manually routed to|Continued multi-turn context with|Domain matched|Routing reason:|Agent selected:)\\b.*$/gim, '')
+          .trim();
+        const routingReason = '';
 
         const newMsg = {
           role: 'assistant',
