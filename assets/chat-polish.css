@@ -1,4 +1,5 @@
 /* NexaMind conversational UI polish — ChatGPT/Gemini-inspired, without copying either product. */
+#chat-messages-container .chat-msg-enter.flex.items-start > div:nth-child(2) > div:first-child > div:first-child > span:nth-child(2) { display: none !important; }
 #chat-messages-container { width: 100%; max-width: 100%; padding: 1.25rem clamp(.75rem, 3vw, 2rem); scroll-behavior: smooth; }
 #chat-messages-container > .chat-msg-enter { width: 100%; max-width: 900px; margin: 0 auto 1.5rem; }
 #chat-messages-container > .chat-msg-enter.flex.justify-end { justify-content: flex-end; }
