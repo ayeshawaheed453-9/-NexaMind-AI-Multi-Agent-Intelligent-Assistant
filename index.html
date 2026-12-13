@@ -2232,7 +2232,7 @@
       navList.innerHTML = NAV_ITEMS.map(item => {
         const active = state.activeTab === item.id;
         return `
-          <button type="button" data-dashboard-tab="${item.id}" onclick="window.switchDashboardTab('${item.id}')" class="w-full px-3 py-2.5 rounded-xl flex items-center gap-3 text-left transition ${
+          <button type="button" data-dashboard-tab="${item.id}" class="w-full px-3 py-2.5 rounded-xl flex items-center gap-3 text-left transition ${
             active
               ? 'bg-[#211638] text-[#F8F5FF] border border-[#8B5CF6]/60 shadow-glow-purple font-semibold'
               : 'text-[#B8AACD] hover:text-[#F8F5FF] hover:bg-[#19112B] border border-transparent'
@@ -3538,6 +3538,16 @@ You are in an ongoing conversation. Answer the user's LATEST message directly an
     window.returnToHomepage = returnToHomepage;
     window.toggleDashboardSidebar = toggleDashboardSidebar;
     window.switchDashboardTab = switchDashboardTab;
+
+    // Use delegated click handling for dashboard tabs. The sidebar is rebuilt
+    // dynamically, so a document-level listener remains active after every render.
+    document.addEventListener('click', function (event) {
+      const tabButton = event.target.closest('[data-dashboard-tab]');
+      if (!tabButton) return;
+      event.preventDefault();
+      const tabId = tabButton.getAttribute('data-dashboard-tab');
+      window.switchDashboardTab(tabId);
+    });
   </script>
   <script src="/assets/chat-polish.js"></script>
 </body>
