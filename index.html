@@ -2126,20 +2126,32 @@
     }
 
     function switchDashboardTab(tabId) {
-      state.activeTab = tabId;
-      toggleDashboardSidebar(false);
-      renderDashboardSidebar();
+      const validTabs = ['overview', 'workspace', 'agents', 'capabilities', 'conversations', 'architecture', 'settings', 'about'];
+      const requestedTab = String(tabId || '').trim();
+      const nextTab = validTabs.includes(requestedTab) ? requestedTab : 'overview';
+      const target = document.getElementById(`sec-${nextTab}`);
 
-      document.querySelectorAll('.dashboard-section').forEach(sec => {
-        sec.classList.add('hidden');
-        sec.classList.remove('animate-section-in');
-      });
-      const target = document.getElementById(`sec-${tabId}`);
-      if (target) {
-        target.classList.remove('hidden');
-        void target.offsetWidth;
-        target.classList.add('animate-section-in');
+      // Never leave the dashboard blank if a tab ID is mistyped or a section is missing.
+      if (!target) {
+        console.error(`NexaMind navigation: missing section "sec-${nextTab}".`);
+        showToast('This section is temporarily unavailable. Opening Overview.');
+        if (nextTab !== 'overview') return switchDashboardTab('overview');
+        return;
       }
+
+      state.activeTab = nextTab;
+      toggleDashboardSidebar(false);
+
+      document.querySelectorAll('.dashboard-section').forEach(section => {
+        section.classList.add('hidden');
+        section.classList.remove('animate-section-in');
+        section.setAttribute('aria-hidden', 'true');
+      });
+
+      target.classList.remove('hidden');
+      target.setAttribute('aria-hidden', 'false');
+      void target.offsetWidth;
+      target.classList.add('animate-section-in');
 
       const tabMeta = {
         overview: { title: 'Welcome to Your Intelligent Workspace', sub: 'Overview • Quantum Purple Multi-Agent Command Center' },
@@ -2151,15 +2163,51 @@
         settings: { title: 'Settings, Security & Responsible AI', sub: 'Workspace Preferences & 8 Governance Pillars' },
         about: { title: 'About NexaMind AI', sub: 'Project Vision & Core Objectives' }
       };
-      const meta = tabMeta[tabId] || tabMeta.overview;
+      const meta = tabMeta[nextTab];
       const headingEl = document.getElementById('topbar-heading');
       const subEl = document.getElementById('topbar-subtitle');
       if (headingEl) headingEl.textContent = meta.title;
       if (subEl) subEl.textContent = meta.sub;
 
-      if (tabId === 'overview') renderOverview();
-      if (tabId === 'conversations') renderConversationsManager();
+      // Refresh each section when it opens so its controls and data stay in sync.
+      try {
+        if (nextTab === 'overview') renderOverview();
+        if (nextTab === 'workspace') {
+          const activeConversation = state.conversations.find(c => c.id === state.activeConversationId);
+          if (activeConversation) loadConversationIntoWorkspace(state.activeConversationId);
+          else startNewConversation();
+        }
+        if (nextTab === 'agents') renderAgentsDirectory();
+        if (nextTab === 'capabilities') renderCapabilitiesGrid();
+        if (nextTab === 'conversations') renderConversationsManager();
+        if (nextTab === 'architecture') {
+          renderArchitectureDiagram();
+          renderTechStackGrid();
+        }
+        if (nextTab === 'settings') {
+          const autoButton = document.getElementById('pref-route-auto');
+          const manualButton = document.getElementById('pref-route-manual');
+          if (autoButton && manualButton) {
+            autoButton.className = state.defaultAutoRoute
+              ? 'py-2 px-3 rounded-lg bg-[#8B5CF6] text-[#F8F5FF] font-semibold transition'
+              : 'py-2 px-3 rounded-lg bg-[#19112B] text-[#B8AACD] font-semibold transition';
+            manualButton.className = !state.defaultAutoRoute
+              ? 'py-2 px-3 rounded-lg bg-[#A855F7] text-[#F8F5FF] font-semibold transition'
+              : 'py-2 px-3 rounded-lg bg-[#19112B] text-[#B8AACD] font-semibold transition';
+          }
+          const agentSelect = document.getElementById('pref-default-agent');
+          if (agentSelect) agentSelect.value = state.manualAgentId;
+          const modelSelect = document.getElementById('pref-model-select');
+          if (modelSelect) modelSelect.value = state.selectedModel;
+        }
+      } catch (error) {
+        console.error(`NexaMind section "${nextTab}" failed to render:`, error);
+        showToast('A section component could not load. Please refresh and try again.');
+      }
+
+      renderDashboardSidebar();
       refreshIcons();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function renderDashboardSidebar() {
