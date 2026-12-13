@@ -1,0 +1,60 @@
+/* NexaMind conversational UI polish — ChatGPT/Gemini-inspired, without copying either product. */
+#chat-messages-container { width: 100%; max-width: 100%; padding: 1.25rem clamp(.75rem, 3vw, 2rem); scroll-behavior: smooth; }
+#chat-messages-container > .chat-msg-enter { width: 100%; max-width: 900px; margin: 0 auto 1.5rem; }
+#chat-messages-container > .chat-msg-enter.flex.justify-end { justify-content: flex-end; }
+#chat-messages-container > .chat-msg-enter.flex.justify-end > div {
+  background: #292638 !important; border: 1px solid rgba(255,255,255,.07) !important;
+  box-shadow: none !important; border-radius: 1.25rem 1.25rem .35rem 1.25rem !important;
+  padding: .85rem 1.05rem !important; max-width: min(78%, 680px) !important;
+}
+#chat-messages-container > .chat-msg-enter.flex.items-start { gap: .85rem; }
+#chat-messages-container > .chat-msg-enter.flex.items-start > div:nth-child(2) {
+  background: transparent !important; border: 0 !important; box-shadow: none !important;
+  border-radius: 0 !important; padding: .25rem 0 .5rem !important;
+  max-width: 820px; min-width: 0;
+}
+#chat-messages-container .assistant-prose {
+  color: #e6e6eb; font-size: 15.5px; line-height: 1.78; overflow-wrap: anywhere;
+}
+#chat-messages-container .assistant-prose p { color: #e6e6eb; margin: 0 0 .9rem; line-height: 1.78; }
+#chat-messages-container .assistant-prose h1,
+#chat-messages-container .assistant-prose h2,
+#chat-messages-container .assistant-prose h3,
+#chat-messages-container .assistant-prose h4 {
+  color: #f4f1ff; font-weight: 700; line-height: 1.35; margin: 1.35rem 0 .6rem;
+}
+#chat-messages-container .assistant-prose h1 { font-size: 1.45rem; }
+#chat-messages-container .assistant-prose h2 { font-size: 1.2rem; }
+#chat-messages-container .assistant-prose h3 { font-size: 1.05rem; }
+#chat-messages-container .assistant-prose ul,
+#chat-messages-container .assistant-prose ol { padding-left: 1.5rem; margin: .5rem 0 1rem; }
+#chat-messages-container .assistant-prose ul { list-style: disc; }
+#chat-messages-container .assistant-prose ol { list-style: decimal; }
+#chat-messages-container .assistant-prose li { padding-left: .2rem; margin: .35rem 0; }
+#chat-messages-container .assistant-prose strong { color: #fff; font-weight: 650; }
+#chat-messages-container .assistant-prose blockquote {
+  border-left: 3px solid #a78bfa; background: rgba(139,92,246,.09);
+  border-radius: .25rem .75rem .75rem .25rem; padding: .7rem 1rem; margin: 1rem 0;
+}
+#chat-messages-container .assistant-prose table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; margin: 1rem 0; }
+#chat-messages-container .assistant-prose th,
+#chat-messages-container .assistant-prose td { border: 1px solid #403852; padding: .6rem .75rem; text-align: left; }
+#chat-messages-container .assistant-prose th { background: #211a30; color: #f4f1ff; }
+#chat-messages-container .assistant-prose code:not(pre code) {
+  background: #211a30; color: #d8c7ff; border: 1px solid #403852;
+  border-radius: .35rem; padding: .12rem .35rem; font-size: .88em;
+}
+#chat-messages-container .assistant-prose pre { max-width: 100%; overflow-x: auto; }
+#chat-messages-container .assistant-prose a { color: #c4b5fd; text-decoration: underline; text-underline-offset: 3px; }
+#chat-messages-container .assistant-prose hr { border: 0; border-top: 1px solid #403852; margin: 1.2rem 0; }
+#chat-messages-container mjx-container { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
+#chat-messages-container mjx-container[display="true"] {
+  display: block; max-width: 100%; overflow-x: auto; overflow-y: hidden;
+  background: rgba(18,13,33,.7); border: 1px solid #403852; border-radius: .75rem;
+  padding: .8rem; margin: 1rem 0 !important;
+}
+@media (max-width: 640px) {
+  #chat-messages-container { padding: .75rem .6rem; }
+  #chat-messages-container > .chat-msg-enter.flex.justify-end > div { max-width: 92% !important; }
+  #chat-messages-container .assistant-prose { font-size: 14.5px; }
+}
