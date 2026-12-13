@@ -66,6 +66,9 @@ export default async function handler(req, res) {
 
     return res.status(200).json({ text: answer });
   } catch (error) {
-    return res.status(400).json({ error: error.message || 'Invalid chat request.' });
+    // Network/upstream failures are server errors, not malformed user requests.
+    return res.status(502).json({
+      error: error.message || 'The AI service could not be reached. Please try again.'
+    });
   }
 }
