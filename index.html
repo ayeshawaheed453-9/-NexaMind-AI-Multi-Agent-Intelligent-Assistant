@@ -1916,22 +1916,38 @@
     // =========================================================================
     // 4. INITIALIZATION & MARKDOWN RENDERING
     // =========================================================================
-    document.addEventListener('DOMContentLoaded', () => {
-      initQuantumParticleCanvas();
-      initCardSpotlightTracking();
-      configureMarked();
-      renderHomeAgentsGrid();
-      runHomeRoutingDemo('Write Python code for an async retry decorator');
-      renderDashboardSidebar();
-      renderOverview();
-      renderAgentsDirectory();
-      renderCapabilitiesGrid();
-      renderConversationsManager();
-      renderArchitectureDiagram();
-      renderTechStackGrid();
-      loadConversationIntoWorkspace(state.activeConversationId);
-      refreshIcons();
-    });
+    function safeInitialize(label, task) {
+      try {
+        task();
+      } catch (error) {
+        console.error(`NexaMind initialization failed [${label}]:`, error);
+      }
+    }
+
+    function initializeNexaMind() {
+      // Navigation is initialized first so a failure in an optional visual widget
+      // can never leave the dashboard menu empty or make every tab appear broken.
+      safeInitialize('dashboard navigation', renderDashboardSidebar);
+      safeInitialize('particle canvas', initQuantumParticleCanvas);
+      safeInitialize('card interactions', initCardSpotlightTracking);
+      safeInitialize('markdown', configureMarked);
+      safeInitialize('home agents', renderHomeAgentsGrid);
+      safeInitialize('home routing demo', () => runHomeRoutingDemo('Write Python code for an async retry decorator'));
+      safeInitialize('overview', renderOverview);
+      safeInitialize('agents directory', renderAgentsDirectory);
+      safeInitialize('capabilities', renderCapabilitiesGrid);
+      safeInitialize('conversations', renderConversationsManager);
+      safeInitialize('architecture', renderArchitectureDiagram);
+      safeInitialize('technology stack', renderTechStackGrid);
+      safeInitialize('workspace conversation', () => loadConversationIntoWorkspace(state.activeConversationId));
+      safeInitialize('icons', refreshIcons);
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initializeNexaMind, { once: true });
+    } else {
+      initializeNexaMind();
+    }
 
     function initCardSpotlightTracking() {
       document.addEventListener('mousemove', (e) => {
