@@ -2063,45 +2063,50 @@ const SPECIALIST_AGENTS = {
 
     function normalizeMathDelimiters(text) {
       if (!text) return '';
-      // Convert model-generated LaTeX into readable Unicode/plain text so raw delimiters never reach the chat UI.
-      let output = String(text)
-        .replace(/\$\$([\s\S]*?)\$\$/g, '$1')
-        .replace(/\$([^$\r\n]+?)\$/g, '$1')
-        .replace(/\\\[([\s\S]*?)\\\]/g, '$1')
-        .replace(/\\\(([\s\S]*?)\\\)/g, '$1');
+      // Preserve code exactly; normalize mathematical prose before Markdown renders it.
+      const codeBlocks = [];
+      const tick = String.fromCharCode(96);
+      const codePattern = new RegExp(tick + '{3}[\\s\\S]*?' + tick + '{3}|' + tick + '[^' + tick + '\\n]*' + tick, 'g');
+      let output = String(text).replace(codePattern, code => {
+        const token = 'NEXAMIND_CODE_BLOCK_' + codeBlocks.length + '_END';
+        codeBlocks.push(code);
+        return token;
+      });
 
-      const superscripts = { '0':'⁰', '1':'¹', '2':'²', '3':'³', '4':'⁴', '5':'⁵', '6':'⁶', '7':'⁷', '8':'⁸', '9':'⁹', '+':'⁺', '-':'⁻', '=':'⁼', '(':'⁽', ')':'⁾' };
+      // Remove every math wrapper, including escaped dollar signs and display-math variants.
       output = output
-        .replace(/\\frac\s*\{([^{}]+)\}\s*\{([^{}]+)\}/g, '$1/$2')
-        .replace(/\\sqrt\s*\{([^{}]+)\}/g, '√$1')
-        .replace(/\\sqrt\s*([A-Za-z0-9]+)/g, '√$1')
-        .replace(/\\text\s*\{([^{}]*)\}/g, '$1')
-        .replace(/\\mathrm\s*\{([^{}]*)\}/g, '$1')
-        .replace(/\\mathbf\s*\{([^{}]*)\}/g, '$1')
-        .replace(/\\left|\\right|\\displaystyle|\\,|\\;/g, ' ')
-        .replace(/\\cdot\b/g, '·')
-        .replace(/\\times\b/g, '×')
-        .replace(/\\div\b/g, '÷')
-        .replace(/\\pm\b/g, '±')
-        .replace(/\\leq?\b/g, '≤')
-        .replace(/\\geq?\b/g, '≥')
-        .replace(/\\neq\b/g, '≠')
-        .replace(/\\approx\b/g, '≈')
-        .replace(/\\infty\b/g, '∞')
-        .replace(/\\pi\b/g, 'π')
-        .replace(/\\theta\b/g, 'θ')
-        .replace(/\\alpha\b/g, 'α')
-        .replace(/\\beta\b/g, 'β')
-        .replace(/\\implies\b|\\Rightarrow\b/g, '⇒')
-        .replace(/\\to\b|\\rightarrow\b/g, '→')
-        .replace(/\^\{([0-9+\-=()]+)\}/g, (_, value) => Array.from(value, ch => superscripts[ch] || ch).join(''))
-        .replace(/\^([0-9])/g, (_, value) => superscripts[value] || value)
-        .replace(/_\{([A-Za-z0-9]+)\}/g, '_$1')
-        .replace(/\\\\/g, '\n')
-        .replace(/[ \t]{2,}/g, ' ');
+        .replace(/\\\\\\\\?\\\\\\[([\\s\\S]*?)\\\\\\\\?\\\\\\]/g, '$1')
+        .replace(/\\\\\\\\?\\\\\\(([\\s\\S]*?)\\\\\\\\?\\\\\\)/g, '$1')
+        .replace(/\\$\\$([\\s\\S]*?)\\$\\$/g, '$1')
+        .replace(/\\$([^$\\r\\n]+?)\\$/g, '$1')
+        .replace(/\\\\\\\\?\\$\\$?/g, '')
+        .replace(/\\\\frac\\s*\\{([^{}]+)\\}\\s*\\{([^{}]+)\\}/g, '$1/$2')
+        .replace(/\\\\sqrt\\s*\\{([^{}]+)\\}/g, '√$1')
+        .replace(/\\\\sqrt\\s*([A-Za-z0-9]+)/g, '√$1')
+        .replace(/\\\\(?:text|mathrm|mathbf|operatorname)\\s*\\{([^{}]*)\\}/g, '$1')
+        .replace(/\\\\(?:left|right|displaystyle|,|;|quad|qquad)\\b?/g, ' ')
+        .replace(/\\\\cdot\\b/g, '·').replace(/\\\\times\\b/g, '×').replace(/\\\\div\\b/g, '÷')
+        .replace(/\\\\pm\\b/g, '±').replace(/\\\\leq?\\b/g, '≤').replace(/\\\\geq?\\b/g, '≥')
+        .replace(/\\\\neq\\b/g, '≠').replace(/\\\\approx\\b/g, '≈').replace(/\\\\infty\\b/g, '∞')
+        .replace(/\\\\pi\\b/g, 'π').replace(/\\\\theta\\b/g, 'θ').replace(/\\\\alpha\\b/g, 'α').replace(/\\\\beta\\b/g, 'β')
+        .replace(/\\\\(?:implies|Rightarrow)\\b/g, '⇒').replace(/\\\\(?:to|rightarrow)\\b/g, '→')
+        .replace(/\\\\(?:begin|end)\\s*\\{(?:aligned|align|equation|displaymath|math)\\}/g, '')
+        .replace(/\\\\(?:boxed|overline|underline)\\s*\\{([^{}]*)\\}/g, '$1')
+        .replace(/\\\\[,;!]/g, ' ')
+        .replace(/\\^\\{([0-9+\\-=()]+)\\}/g, (_, value) => {
+          const map = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','+':'⁺','-':'⁻','=':'⁼','(':'⁽',')':'⁾' };
+          return Array.from(value, ch => map[ch] || ch).join('');
+        })
+        .replace(/\\^([0-9])/g, (_, value) => ({'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'}[value] || value))
+        .replace(/\\\\\\\\/g, '\\n')
+        .replace(/\\$/g, '')
+        .replace(/[ \\t]{2,}/g, ' ');
+
+      codeBlocks.forEach((code, index) => {
+        output = output.replace('NEXAMIND_CODE_BLOCK_' + index + '_END', code);
+      });
       return output;
     }
-
     function renderMarkdown(mdText) {
       if (!mdText) return '';
       const normalizedText = normalizeMathDelimiters(mdText);
@@ -2835,7 +2840,7 @@ const SPECIALIST_AGENTS = {
 
         const agent = SPECIALIST_AGENTS[msg.agentId] || SPECIALIST_AGENTS.general;
         const msgDomId = `assistant-msg-${idx}`;
-        const renderedBody = msg.rawText ? renderMarkdown(msg.rawText) : (msg.html || '');
+        const renderedBody = renderMarkdown(msg.rawText || msg.html || '');
 
         // Render Multi-Agent Swarm Execution Pipeline card if present
         let swarmPipelineHtml = '';
