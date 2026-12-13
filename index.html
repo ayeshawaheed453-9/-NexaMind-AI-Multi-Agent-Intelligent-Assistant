@@ -2836,9 +2836,6 @@
               <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#35244D]">
                 <div class="flex items-center gap-2">
                   <span class="text-xs font-bold" style="color:${headerBadgeColor}">${headerBadgeTitle}</span>
-                  <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-[#211638] border border-[#35244D] text-[#DDD6FE]">
-                    ${msg.confidence || '96%'}
-                  </span>
                 </div>
                 <div class="flex items-center gap-3">
                   <button onclick="regenerateLastResponse()" class="text-[11px] font-mono text-[#B8AACD] hover:text-[#F8F5FF] flex items-center gap-1 transition" title="Regenerate response">
@@ -2856,10 +2853,6 @@
                 ${renderedBody}
               </div>
               ${followUpsHtml}
-              <div class="pt-2 border-t border-[#35244D]/70 flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono text-[#827493]">
-                <span>${escapeHtml(msg.reason || 'Domain matched')}</span>
-                <span class="text-[#C4B5FD]">Gemini 3.8 Flash</span>
-              </div>
             </div>
           </div>
         `;
