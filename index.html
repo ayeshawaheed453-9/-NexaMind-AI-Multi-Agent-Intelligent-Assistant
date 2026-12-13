@@ -3069,14 +3069,13 @@ Keep the conversation coherent across turns. Answer the user's actual request, n
           renderChatMessages(conv);
         }
       } catch (err) {
-        const fallbackText = buildFallbackMarkdown(chosenAgent.id, userText);
         conv.messages.push({
           role: 'assistant',
           agentId: chosenAgent.id,
           confidence: state.routingMode === 'auto' ? classification.confidence : 'Manual Selection',
-          reason: state.routingMode === 'auto' ? classification.reason : `Manually routed to ${chosenAgent.name}`,
-          rawText: fallbackText,
-          followUps: buildSmartFollowUps(chosenAgent.id, userText)
+          reason: 'The live AI service could not complete this request.',
+          rawText: `I could not generate a live AI response just now. ${escapeHtml(err.message || 'Please try again in a moment.')}`,
+          followUps: ['Try sending your question again']
         });
         renderChatMessages(conv);
       } finally {
@@ -3144,7 +3143,8 @@ Keep the conversation coherent across turns. Answer the user's actual request, n
           const stepOutput = await callGeminiWithRetry(stepPayload, 2);
           step.output = stepOutput.trim();
         } catch (e) {
-          step.output = buildFallbackMarkdown(specialist.id, userText).split('\n').slice(0, 5).join('\n');
+          step.status = 'failed';
+          step.output = `Live AI response unavailable for this specialist: ${e.message || 'Please try again.'}`;
         }
 
         const elapsed = ((performance.now() - t0) / 1000).toFixed(1) + 's';
@@ -3177,7 +3177,7 @@ Keep the conversation coherent across turns. Answer the user's actual request, n
       try {
         finalSynthesis = await callGeminiWithRetry(synthesisPayload, 2);
       } catch (e) {
-        finalSynthesis = `### Unified Multi-Agent Synthesis\n\n${priorFindings.join('\n\n---\n\n')}`;
+        finalSynthesis = `The multi-agent synthesis could not be completed because the live AI service returned an error. Here are the specialist results that were successfully generated:\n\n${priorFindings.join('\n\n---\n\n')}\n\nPlease try again when the AI service is available.`;
       }
 
       swarmMsg.followUps = buildSmartFollowUps(swarmMsg.agentId, userText);
