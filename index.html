@@ -3115,6 +3115,7 @@ You are in an ongoing conversation. Answer the user's LATEST message directly an
 
         const recentConversation = conv.messages
           .filter(message => message !== swarmMsg)
+          .slice(0, -1)
           .slice(-12)
           .map(message => ({
             role: message.role === 'assistant' ? 'model' : 'user',
