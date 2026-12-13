@@ -7,8 +7,8 @@
   <script>
     window.MathJax = {
       tex: {
-        inlineMath: [['\\\\(', '\\\\)'], ['$','$']],
-        displayMath: [['\\\\[', '\\\\]'], ['$$', '$$']],
+        inlineMath: [['\\(', '\\)']],
+        displayMath: [['\\[', '\\]']],
         processEscapes: true
       },
       options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] },
@@ -1656,7 +1656,7 @@
     ];
 
     const CHAT_RESPONSE_STYLE = "- Write in clear, natural, fluent language and answer the exact question accurately.\n- Do not use decorative symbols, emojis, arrows, checkmarks, Unicode bullets, ornamental dividers, or decorative characters anywhere in the answer.\n- Do not use Markdown headings, bold styling, or bullet lists by default. Use short plain paragraphs and ordinary punctuation.\n- Do not add a canned introduction, repeated conclusion, agent name, routing details, or unnecessary follow-up suggestions.\n- Use only the notation essential to the task. Preserve necessary mathematical notation in mathematics and valid syntax in code; never remove notation if doing so would make the answer incorrect.
-- Do not wrap ordinary prose, explanations, numbers, or the entire answer in dollar signs. Use $...$ only for a short inline mathematical expression and $...$ only for a displayed equation when mathematical notation is genuinely needed. Never use dollar signs as decorative formatting.\n- Match the user's language and requested level of detail. Check facts and calculations before answering. If uncertain, say so plainly.";
+- Do not wrap ordinary prose, explanations, numbers, or the entire answer in dollar signs. Use \\(...\\) only for a short inline mathematical expression and \\[...\\] only for a displayed equation when mathematical notation is genuinely needed. Never use dollar signs as decorative formatting.\n- Match the user's language and requested level of detail. Check facts and calculations before answering. If uncertain, say so plainly.";
 
 const SPECIALIST_AGENTS = {
       research: {
