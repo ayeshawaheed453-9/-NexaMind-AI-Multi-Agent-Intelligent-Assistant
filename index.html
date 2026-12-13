@@ -3113,15 +3113,27 @@ You are in an ongoing conversation. Answer the user's LATEST message directly an
           ? `\n\nContext from earlier specialists in the pipeline:\n${priorFindings.join('\n\n')}`
           : '';
 
+        const recentConversation = conv.messages
+          .filter(message => message !== swarmMsg)
+          .slice(-12)
+          .map(message => ({
+            role: message.role === 'assistant' ? 'model' : 'user',
+            parts: [{ text: message.role === 'assistant' ? (message.rawText || '') : (message.text || '') }]
+          }))
+          .filter(message => message.parts[0].text.trim());
+
         const stepPayload = {
-          contents: [{
-            role: 'user',
-            parts: [{
-              text: `User Request: "${userText}"\n\nYour assigned role in this Multi-Agent Swarm: ${step.task}.\nProvide a concise, high-signal specialist contribution (3-6 sentences or a focused snippet) focused strictly on your domain expertise so the next agent and final synthesizer can build on it.${handoffContext}`
-            }]
-          }],
+          contents: [
+            ...recentConversation,
+            {
+              role: 'user',
+              parts: [{
+                text: `Current user request: "${userText}"\n\nYour assigned role in this Multi-Agent Swarm: ${step.task}. Use the earlier conversation only when it helps interpret the current request. Do not repeat previous answers. Provide a concise, high-signal specialist contribution (3-6 sentences or a focused snippet) focused strictly on your domain expertise so the next agent and final synthesizer can build on it.${handoffContext}`
+              }]
+            }
+          ],
           systemInstruction: {
-            parts: [{ text: specialist.systemInstruction }]
+            parts: [{ text: `${specialist.systemInstruction} Answer the latest task directly and maintain continuity with the supplied conversation history.` }]
           },
           generationConfig: { temperature: 0.45 }
         };
