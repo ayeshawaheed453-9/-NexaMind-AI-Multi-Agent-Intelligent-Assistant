@@ -2063,11 +2063,43 @@ const SPECIALIST_AGENTS = {
 
     function normalizeMathDelimiters(text) {
       if (!text) return '';
-      // Convert common model math wrappers to MathJax delimiters so users never see raw dollar signs.
-      // Display math first, then inline math. Unpaired currency symbols remain unchanged.
-      return String(text)
-        .replace(/\$\$([\\s\\S]+?)\$\$/g, (_, equation) => `${String.fromCharCode(92)}[${equation}${String.fromCharCode(92)}]`)
-        .replace(/\$([^$\r\n]+?)\$/g, (_, equation) => `${String.fromCharCode(92)}(${equation}${String.fromCharCode(92)})`);
+      // Convert model-generated LaTeX into readable Unicode/plain text so raw delimiters never reach the chat UI.
+      let output = String(text)
+        .replace(/\$\$([\s\S]*?)\$\$/g, '$1')
+        .replace(/\$([^$\r\n]+?)\$/g, '$1')
+        .replace(/\\\[([\s\S]*?)\\\]/g, '$1')
+        .replace(/\\\(([\s\S]*?)\\\)/g, '$1');
+
+      const superscripts = { '0':'⁰', '1':'¹', '2':'²', '3':'³', '4':'⁴', '5':'⁵', '6':'⁶', '7':'⁷', '8':'⁸', '9':'⁹', '+':'⁺', '-':'⁻', '=':'⁼', '(':'⁽', ')':'⁾' };
+      output = output
+        .replace(/\\frac\s*\{([^{}]+)\}\s*\{([^{}]+)\}/g, '$1/$2')
+        .replace(/\\sqrt\s*\{([^{}]+)\}/g, '√$1')
+        .replace(/\\sqrt\s*([A-Za-z0-9]+)/g, '√$1')
+        .replace(/\\text\s*\{([^{}]*)\}/g, '$1')
+        .replace(/\\mathrm\s*\{([^{}]*)\}/g, '$1')
+        .replace(/\\mathbf\s*\{([^{}]*)\}/g, '$1')
+        .replace(/\\left|\\right|\\displaystyle|\\,|\\;/g, ' ')
+        .replace(/\\cdot\b/g, '·')
+        .replace(/\\times\b/g, '×')
+        .replace(/\\div\b/g, '÷')
+        .replace(/\\pm\b/g, '±')
+        .replace(/\\leq?\b/g, '≤')
+        .replace(/\\geq?\b/g, '≥')
+        .replace(/\\neq\b/g, '≠')
+        .replace(/\\approx\b/g, '≈')
+        .replace(/\\infty\b/g, '∞')
+        .replace(/\\pi\b/g, 'π')
+        .replace(/\\theta\b/g, 'θ')
+        .replace(/\\alpha\b/g, 'α')
+        .replace(/\\beta\b/g, 'β')
+        .replace(/\\implies\b|\\Rightarrow\b/g, '⇒')
+        .replace(/\\to\b|\\rightarrow\b/g, '→')
+        .replace(/\^\{([0-9+\-=()]+)\}/g, (_, value) => Array.from(value, ch => superscripts[ch] || ch).join(''))
+        .replace(/\^([0-9])/g, (_, value) => superscripts[value] || value)
+        .replace(/_\{([A-Za-z0-9]+)\}/g, '_$1')
+        .replace(/\\\\/g, '\n')
+        .replace(/[ \t]{2,}/g, ' ');
+      return output;
     }
 
     function renderMarkdown(mdText) {
