@@ -2048,10 +2048,12 @@
 
     function renderMarkdown(mdText) {
       if (!mdText) return '';
-      if (window.marked) {
-        return marked.parse(mdText);
-      }
-      return `<p>${escapeHtml(mdText).replace(/\n/g, '<br>')}</p>`;
+      const source = String(mdText);
+      const html = window.marked
+        ? marked.parse(source, { gfm: true, breaks: true })
+        : `<p>${escapeHtml(source).replace(/\\n/g, '<br>')}</p>`;
+      // Model-generated HTML is sanitized before it is inserted into the chat.
+      return window.DOMPurify ? DOMPurify.sanitize(html) : html;
     }
 
     function copyCodeBlock(codeId) {
