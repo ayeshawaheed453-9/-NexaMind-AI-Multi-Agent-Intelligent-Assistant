@@ -426,7 +426,7 @@
     <header class="sticky top-0 z-40 glass-card border-b border-[#35244D]">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
         <!-- Geometric Quantum Purple NexaMind AI Emblem -->
-        <button onclick="returnToHomepage()" class="flex items-center gap-3 group text-left">
+        <button data-home-navigation class="flex items-center gap-3 group text-left">
           <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#8B5CF6] via-[#A855F7] to-[#C4B5FD] p-[1.5px] shadow-glow-purple">
             <div class="w-full h-full bg-[#090611] rounded-[10.5px] flex items-center justify-center">
               <svg class="w-5 h-5 group-hover:scale-105 transition-transform" viewBox="0 0 24 24" fill="none">
@@ -451,20 +451,20 @@
 
         <!-- Global Navigation Links -->
         <nav class="hidden lg:flex items-center gap-1 text-xs xl:text-[13px] font-medium">
-          <button onclick="returnToHomepage()" class="px-2.5 py-1.5 rounded-lg bg-[#211638] text-[#F8F5FF] border border-[#8B5CF6]/50 shadow-glow-purple">Home</button>
-          <button onclick="openDashboard('overview')" class="px-2.5 py-1.5 rounded-lg text-[#B8AACD] hover:text-[#F8F5FF] hover:bg-[#19112B] transition">Dashboard</button>
-          <button onclick="openDashboard('workspace')" class="px-2.5 py-1.5 rounded-lg text-[#B8AACD] hover:text-[#F8F5FF] hover:bg-[#19112B] transition">AI Workspace</button>
-          <button onclick="openDashboard('agents')" class="px-2.5 py-1.5 rounded-lg text-[#B8AACD] hover:text-[#F8F5FF] hover:bg-[#19112B] transition">AI Agents</button>
-          <button onclick="openDashboard('capabilities')" class="px-2.5 py-1.5 rounded-lg text-[#B8AACD] hover:text-[#F8F5FF] hover:bg-[#19112B] transition">Capabilities</button>
-          <button onclick="openDashboard('conversations')" class="px-2.5 py-1.5 rounded-lg text-[#B8AACD] hover:text-[#F8F5FF] hover:bg-[#19112B] transition">Conversations</button>
-          <button onclick="openDashboard('architecture')" class="px-2.5 py-1.5 rounded-lg text-[#B8AACD] hover:text-[#F8F5FF] hover:bg-[#19112B] transition">Architecture</button>
-          <button onclick="openDashboard('settings')" class="px-2.5 py-1.5 rounded-lg text-[#B8AACD] hover:text-[#F8F5FF] hover:bg-[#19112B] transition">Settings &amp; Security</button>
-          <button onclick="openDashboard('about')" class="px-2.5 py-1.5 rounded-lg text-[#B8AACD] hover:text-[#F8F5FF] hover:bg-[#19112B] transition">About</button>
+          <button data-home-navigation class="px-2.5 py-1.5 rounded-lg bg-[#211638] text-[#F8F5FF] border border-[#8B5CF6]/50 shadow-glow-purple">Home</button>
+          <button data-dashboard-open="overview" class="px-2.5 py-1.5 rounded-lg text-[#B8AACD] hover:text-[#F8F5FF] hover:bg-[#19112B] transition">Dashboard</button>
+          <button data-dashboard-open="workspace" class="px-2.5 py-1.5 rounded-lg text-[#B8AACD] hover:text-[#F8F5FF] hover:bg-[#19112B] transition">AI Workspace</button>
+          <button data-dashboard-open="agents" class="px-2.5 py-1.5 rounded-lg text-[#B8AACD] hover:text-[#F8F5FF] hover:bg-[#19112B] transition">AI Agents</button>
+          <button data-dashboard-open="capabilities" class="px-2.5 py-1.5 rounded-lg text-[#B8AACD] hover:text-[#F8F5FF] hover:bg-[#19112B] transition">Capabilities</button>
+          <button data-dashboard-open="conversations" class="px-2.5 py-1.5 rounded-lg text-[#B8AACD] hover:text-[#F8F5FF] hover:bg-[#19112B] transition">Conversations</button>
+          <button data-dashboard-open="architecture" class="px-2.5 py-1.5 rounded-lg text-[#B8AACD] hover:text-[#F8F5FF] hover:bg-[#19112B] transition">Architecture</button>
+          <button data-dashboard-open="settings" class="px-2.5 py-1.5 rounded-lg text-[#B8AACD] hover:text-[#F8F5FF] hover:bg-[#19112B] transition">Settings &amp; Security</button>
+          <button data-dashboard-open="about" class="px-2.5 py-1.5 rounded-lg text-[#B8AACD] hover:text-[#F8F5FF] hover:bg-[#19112B] transition">About</button>
         </nav>
 
         <!-- Launch Workspace CTA -->
         <div class="flex items-center gap-2">
-          <button onclick="openDashboard('workspace')" class="btn-quantum px-4 py-2 rounded-xl text-[#F8F5FF] text-xs sm:text-sm font-semibold shadow-glow-purple flex items-center gap-1.5">
+          <button data-dashboard-open="workspace" class="btn-quantum px-4 py-2 rounded-xl text-[#F8F5FF] text-xs sm:text-sm font-semibold shadow-glow-purple flex items-center gap-1.5">
             <span>Launch Workspace</span>
             <i data-lucide="arrow-right" class="w-4 h-4"></i>
           </button>
@@ -477,15 +477,15 @@
 
       <!-- Mobile Dropdown Navigation -->
       <div id="mobile-home-menu" class="hidden lg:hidden bg-[#100B1D] border-b border-[#35244D] px-4 py-3 grid grid-cols-2 gap-2 text-xs font-medium">
-        <button onclick="toggleMobileHomeMenu(); returnToHomepage()" class="p-2 rounded-lg bg-[#211638] text-left text-[#F8F5FF]">Home</button>
-        <button onclick="toggleMobileHomeMenu(); openDashboard('overview')" class="p-2 rounded-lg hover:bg-[#19112B] text-left text-[#B8AACD]">Dashboard</button>
-        <button onclick="toggleMobileHomeMenu(); openDashboard('workspace')" class="p-2 rounded-lg hover:bg-[#19112B] text-left text-[#B8AACD]">AI Workspace</button>
-        <button onclick="toggleMobileHomeMenu(); openDashboard('agents')" class="p-2 rounded-lg hover:bg-[#19112B] text-left text-[#B8AACD]">AI Agents</button>
-        <button onclick="toggleMobileHomeMenu(); openDashboard('capabilities')" class="p-2 rounded-lg hover:bg-[#19112B] text-left text-[#B8AACD]">Capabilities</button>
-        <button onclick="toggleMobileHomeMenu(); openDashboard('conversations')" class="p-2 rounded-lg hover:bg-[#19112B] text-left text-[#B8AACD]">Conversations</button>
-        <button onclick="toggleMobileHomeMenu(); openDashboard('architecture')" class="p-2 rounded-lg hover:bg-[#19112B] text-left text-[#B8AACD]">Architecture</button>
-        <button onclick="toggleMobileHomeMenu(); openDashboard('settings')" class="p-2 rounded-lg hover:bg-[#19112B] text-left text-[#B8AACD]">Settings &amp; Security</button>
-        <button onclick="toggleMobileHomeMenu(); openDashboard('about')" class="p-2 rounded-lg hover:bg-[#19112B] text-left text-[#B8AACD] col-span-2">About NexaMind AI</button>
+        <button onclick="window.toggleMobileHomeMenu()" data-home-navigation class="p-2 rounded-lg bg-[#211638] text-left text-[#F8F5FF]">Home</button>
+        <button onclick="window.toggleMobileHomeMenu()" data-dashboard-open="overview" class="p-2 rounded-lg hover:bg-[#19112B] text-left text-[#B8AACD]">Dashboard</button>
+        <button onclick="window.toggleMobileHomeMenu()" data-dashboard-open="workspace" class="p-2 rounded-lg hover:bg-[#19112B] text-left text-[#B8AACD]">AI Workspace</button>
+        <button onclick="window.toggleMobileHomeMenu()" data-dashboard-open="agents" class="p-2 rounded-lg hover:bg-[#19112B] text-left text-[#B8AACD]">AI Agents</button>
+        <button onclick="window.toggleMobileHomeMenu()" data-dashboard-open="capabilities" class="p-2 rounded-lg hover:bg-[#19112B] text-left text-[#B8AACD]">Capabilities</button>
+        <button onclick="window.toggleMobileHomeMenu()" data-dashboard-open="conversations" class="p-2 rounded-lg hover:bg-[#19112B] text-left text-[#B8AACD]">Conversations</button>
+        <button onclick="window.toggleMobileHomeMenu()" data-dashboard-open="architecture" class="p-2 rounded-lg hover:bg-[#19112B] text-left text-[#B8AACD]">Architecture</button>
+        <button onclick="window.toggleMobileHomeMenu()" data-dashboard-open="settings" class="p-2 rounded-lg hover:bg-[#19112B] text-left text-[#B8AACD]">Settings &amp; Security</button>
+        <button onclick="window.toggleMobileHomeMenu()" data-dashboard-open="about" class="p-2 rounded-lg hover:bg-[#19112B] text-left text-[#B8AACD] col-span-2">About NexaMind AI</button>
       </div>
     </header>
 
@@ -519,11 +519,11 @@
 
           <!-- CTAs -->
           <div class="flex flex-wrap items-center gap-3.5 pt-1">
-            <button onclick="openDashboard('workspace')" class="btn-quantum px-6 py-3.5 rounded-xl text-[#F8F5FF] font-semibold text-sm sm:text-base shadow-glow-purple flex items-center gap-2">
+            <button data-dashboard-open="workspace" class="btn-quantum px-6 py-3.5 rounded-xl text-[#F8F5FF] font-semibold text-sm sm:text-base shadow-glow-purple flex items-center gap-2">
               <span>Launch AI Workspace</span>
               <i data-lucide="sparkles" class="w-4 h-4"></i>
             </button>
-            <button onclick="openDashboard('overview')" class="px-6 py-3.5 rounded-xl bg-[#19112B] hover:bg-[#211638] border border-[#35244D] hover:border-[#8B5CF6]/60 text-[#F8F5FF] font-semibold text-sm sm:text-base transition-all flex items-center gap-2">
+            <button data-dashboard-open="overview" class="px-6 py-3.5 rounded-xl bg-[#19112B] hover:bg-[#211638] border border-[#35244D] hover:border-[#8B5CF6]/60 text-[#F8F5FF] font-semibold text-sm sm:text-base transition-all flex items-center gap-2">
               <span>Explore Dashboard</span>
               <i data-lucide="layout-dashboard" class="w-4 h-4 text-[#C4B5FD]"></i>
             </button>
@@ -650,7 +650,7 @@
 
             <div class="mt-3 flex items-center justify-between text-xs text-[#B8AACD]">
               <span>Click any specialist node to inspect its focus</span>
-              <button onclick="openDashboard('workspace')" class="text-[#C4B5FD] hover:text-[#DDD6FE] font-semibold transition-colors flex items-center gap-1">
+              <button data-dashboard-open="workspace" class="text-[#C4B5FD] hover:text-[#DDD6FE] font-semibold transition-colors flex items-center gap-1">
                 <span>Start Chatting</span>
                 <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
               </button>
@@ -744,7 +744,7 @@
             Every specialist features a distinct purple-toned visual identity, tailored instructions, and curated starter prompts inside one unified workspace.
           </p>
         </div>
-        <button onclick="openDashboard('agents')" class="self-start md:self-auto px-4 py-2.5 rounded-xl bg-[#19112B] hover:bg-[#211638] border border-[#35244D] text-sm font-semibold text-[#F8F5FF] transition flex items-center gap-2">
+        <button data-dashboard-open="agents" class="self-start md:self-auto px-4 py-2.5 rounded-xl bg-[#19112B] hover:bg-[#211638] border border-[#35244D] text-sm font-semibold text-[#F8F5FF] transition flex items-center gap-2">
           <span>Open Agent Directory</span>
           <i data-lucide="arrow-right" class="w-4 h-4 text-[#C4B5FD]"></i>
         </button>
@@ -767,13 +767,13 @@
               Explore the complete multi-agent dashboard, interactive chat workspace, 7-stage visual architecture, and enterprise security governance.
             </p>
           </div>
-          <button onclick="openDashboard('workspace')" class="btn-quantum self-start md:self-auto px-5 py-2.5 rounded-xl text-[#F8F5FF] text-sm font-semibold">
+          <button data-dashboard-open="workspace" class="btn-quantum self-start md:self-auto px-5 py-2.5 rounded-xl text-[#F8F5FF] text-sm font-semibold">
             Launch AI Workspace →
           </button>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          <button onclick="openDashboard('workspace')" class="glass-card rounded-2xl p-5 card-hover text-left space-y-2.5">
+          <button data-dashboard-open="workspace" class="glass-card rounded-2xl p-5 card-hover text-left space-y-2.5">
             <div class="p-2.5 rounded-xl bg-[#A855F7]/15 text-[#A855F7] w-fit">
               <i data-lucide="message-square-code" class="w-5 h-5"></i>
             </div>
@@ -781,7 +781,7 @@
             <p class="text-xs text-[#B8AACD] leading-relaxed">Dark purple conversational UI, formatted code blocks, copy buttons, auto/manual routing, and error simulation.</p>
           </button>
 
-          <button onclick="openDashboard('capabilities')" class="glass-card rounded-2xl p-5 card-hover text-left space-y-2.5">
+          <button data-dashboard-open="capabilities" class="glass-card rounded-2xl p-5 card-hover text-left space-y-2.5">
             <div class="p-2.5 rounded-xl bg-[#8B5CF6]/15 text-[#8B5CF6] w-fit">
               <i data-lucide="layers" class="w-5 h-5"></i>
             </div>
@@ -789,7 +789,7 @@
             <p class="text-xs text-[#B8AACD] leading-relaxed">Transparent separation between interactive frontend capabilities and backend-dependent features.</p>
           </button>
 
-          <button onclick="openDashboard('architecture')" class="glass-card rounded-2xl p-5 card-hover text-left space-y-2.5">
+          <button data-dashboard-open="architecture" class="glass-card rounded-2xl p-5 card-hover text-left space-y-2.5">
             <div class="p-2.5 rounded-xl bg-[#C4B5FD]/15 text-[#C4B5FD] w-fit">
               <i data-lucide="network" class="w-5 h-5"></i>
             </div>
@@ -797,7 +797,7 @@
             <p class="text-xs text-[#B8AACD] leading-relaxed">Interactive 7-node pipeline visualization and 8-technology ecosystem showcase.</p>
           </button>
 
-          <button onclick="openDashboard('settings')" class="glass-card rounded-2xl p-5 card-hover text-left space-y-2.5">
+          <button data-dashboard-open="settings" class="glass-card rounded-2xl p-5 card-hover text-left space-y-2.5">
             <div class="p-2.5 rounded-xl bg-[#34D399]/15 text-[#34D399] w-fit">
               <i data-lucide="shield" class="w-5 h-5"></i>
             </div>
@@ -825,10 +825,10 @@
           <div>
             <h4 class="text-xs font-mono uppercase tracking-wider text-[#DDD6FE] font-semibold mb-3">Platform</h4>
             <ul class="space-y-2 text-xs text-[#B8AACD]">
-              <li><button onclick="openDashboard('overview')" class="hover:text-[#C4B5FD] transition">Application Dashboard</button></li>
-              <li><button onclick="openDashboard('workspace')" class="hover:text-[#C4B5FD] transition">AI Chat Workspace</button></li>
-              <li><button onclick="openDashboard('agents')" class="hover:text-[#C4B5FD] transition">Specialist Agents</button></li>
-              <li><button onclick="openDashboard('conversations')" class="hover:text-[#C4B5FD] transition">Conversation Manager</button></li>
+              <li><button data-dashboard-open="overview" class="hover:text-[#C4B5FD] transition">Application Dashboard</button></li>
+              <li><button data-dashboard-open="workspace" class="hover:text-[#C4B5FD] transition">AI Chat Workspace</button></li>
+              <li><button data-dashboard-open="agents" class="hover:text-[#C4B5FD] transition">Specialist Agents</button></li>
+              <li><button data-dashboard-open="conversations" class="hover:text-[#C4B5FD] transition">Conversation Manager</button></li>
             </ul>
           </div>
 
@@ -846,10 +846,10 @@
           <div>
             <h4 class="text-xs font-mono uppercase tracking-wider text-[#DDD6FE] font-semibold mb-3">Architecture &amp; Trust</h4>
             <ul class="space-y-2 text-xs text-[#B8AACD]">
-              <li><button onclick="openDashboard('architecture')" class="hover:text-[#F8F5FF] transition">System Architecture &amp; Tech Stack</button></li>
-              <li><button onclick="openDashboard('capabilities')" class="hover:text-[#F8F5FF] transition">Capabilities Matrix</button></li>
-              <li><button onclick="openDashboard('settings')" class="hover:text-[#F8F5FF] transition">Settings &amp; Security</button></li>
-              <li><button onclick="openDashboard('about')" class="hover:text-[#F8F5FF] transition">About NexaMind AI</button></li>
+              <li><button data-dashboard-open="architecture" class="hover:text-[#F8F5FF] transition">System Architecture &amp; Tech Stack</button></li>
+              <li><button data-dashboard-open="capabilities" class="hover:text-[#F8F5FF] transition">Capabilities Matrix</button></li>
+              <li><button data-dashboard-open="settings" class="hover:text-[#F8F5FF] transition">Settings &amp; Security</button></li>
+              <li><button data-dashboard-open="about" class="hover:text-[#F8F5FF] transition">About NexaMind AI</button></li>
             </ul>
           </div>
         </div>
@@ -875,7 +875,7 @@
     <aside id="dashboard-sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-64 bg-[#120D21] border-r border-[#35244D] flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 shrink-0">
       <!-- Brand Header -->
       <div class="h-16 px-4 border-b border-[#35244D] flex items-center justify-between">
-        <button onclick="returnToHomepage()" class="flex items-center gap-2.5 text-left group">
+        <button data-home-navigation class="flex items-center gap-2.5 text-left group">
           <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-[#8B5CF6] via-[#A855F7] to-[#C4B5FD] p-[1.5px] shadow-glow-purple">
             <div class="w-full h-full bg-[#090611] rounded-[6.5px] flex items-center justify-center">
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none">
@@ -944,7 +944,7 @@
             <span class="w-1.5 h-1.5 rounded-full bg-[#34D399]"></span>
             <span id="topbar-model-pill" class="font-mono text-[11px] text-[#DDD6FE]">Gemini 3.5 Flash-Lite</span>
           </button>
-          <button onclick="returnToHomepage()" class="px-3 py-1.5 rounded-xl bg-[#19112B] hover:bg-[#211638] border border-[#35244D] text-xs font-medium text-[#C4B5FD] hover:text-[#F8F5FF] transition">
+          <button data-home-navigation class="px-3 py-1.5 rounded-xl bg-[#19112B] hover:bg-[#211638] border border-[#35244D] text-xs font-medium text-[#C4B5FD] hover:text-[#F8F5FF] transition">
             Back to Landing
           </button>
         </div>
@@ -1617,7 +1617,7 @@
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-4">
-            <button onclick="returnToHomepage()" class="hover:text-[#DDD6FE] transition">Home</button>
+            <button data-home-navigation class="hover:text-[#DDD6FE] transition">Home</button>
             <button onclick="switchDashboardTab('agents')" class="hover:text-[#DDD6FE] transition">AI Agents</button>
             <button onclick="switchDashboardTab('architecture')" class="hover:text-[#DDD6FE] transition">Architecture</button>
             <button onclick="switchDashboardTab('settings')" class="hover:text-[#DDD6FE] transition">Security</button>
@@ -3539,14 +3539,23 @@ You are in an ongoing conversation. Answer the user's LATEST message directly an
     window.toggleDashboardSidebar = toggleDashboardSidebar;
     window.switchDashboardTab = switchDashboardTab;
 
-    // Use delegated click handling for dashboard tabs. The sidebar is rebuilt
-    // dynamically, so a document-level listener remains active after every render.
+    // One delegated navigation controller handles both static homepage links
+    // and dynamically rebuilt dashboard sidebar tabs.
     document.addEventListener('click', function (event) {
-      const tabButton = event.target.closest('[data-dashboard-tab]');
-      if (!tabButton) return;
-      event.preventDefault();
-      const tabId = tabButton.getAttribute('data-dashboard-tab');
-      window.switchDashboardTab(tabId);
+      const control = event.target.closest('[data-dashboard-tab], [data-dashboard-open], [data-home-navigation]');
+      if (!control) return;
+
+      if (control.hasAttribute('data-home-navigation')) {
+        event.preventDefault();
+        window.returnToHomepage();
+        return;
+      }
+
+      const tabId = control.getAttribute('data-dashboard-tab') || control.getAttribute('data-dashboard-open');
+      if (tabId) {
+        event.preventDefault();
+        window.openDashboard(tabId);
+      }
     });
   </script>
   <script src="/assets/chat-polish.js"></script>
