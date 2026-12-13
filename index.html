@@ -2061,12 +2061,22 @@ const SPECIALIST_AGENTS = {
       }
     }
 
+    function normalizeMathDelimiters(text) {
+      if (!text) return '';
+      // Convert common model math wrappers to MathJax delimiters so users never see raw dollar signs.
+      // Display math first, then inline math. Unpaired currency symbols remain unchanged.
+      return String(text)
+        .replace(/\$\$([\\s\\S]+?)\$\$/g, (_, equation) => `\\\\[${equation}\\\\]`)
+        .replace(/(?<!\\\\)\$([^$\\n]+?)(?<!\\\\)\$/g, (_, equation) => `\\\\(${equation}\\\\)`);
+    }
+
     function renderMarkdown(mdText) {
       if (!mdText) return '';
+      const normalizedText = normalizeMathDelimiters(mdText);
       if (window.marked) {
-        return marked.parse(mdText);
+        return marked.parse(normalizedText);
       }
-      return `<p>${escapeHtml(mdText).replace(/\n/g, '<br>')}</p>`;
+      return `<p>${escapeHtml(normalizedText).replace(/\n/g, '<br>')}</p>`;
     }
 
     function copyCodeBlock(codeId) {
