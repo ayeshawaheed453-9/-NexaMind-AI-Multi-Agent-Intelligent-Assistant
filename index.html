@@ -2899,27 +2899,26 @@
       }
     }
 
-    async function callGeminiWithRetry(payload, maxRetries = 3) {
-      const apiKey = "";
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-
+    async function callGeminiWithRetry(payload, maxRetries = 1) {
+      // All model requests go through the serverless API. Never put API keys in browser code.
       for (let attempt = 0; attempt <= maxRetries; attempt++) {
         try {
-          const response = await fetch(apiUrl, {
+          const response = await fetch('/api/chat', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
           });
+          const result = await response.json().catch(() => ({}));
           if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
+            throw new Error(result.error || `AI service error (${response.status})`);
           }
-          const result = await response.json();
-          const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (text) return text;
-          throw new Error('Empty response candidate');
+          if (typeof result.text !== 'string' || !result.text.trim()) {
+            throw new Error('The AI returned an empty answer. Please try again.');
+          }
+          return result.text.trim();
         } catch (err) {
           if (attempt === maxRetries) throw err;
-          await new Promise(res => setTimeout(res, 1000 * Math.pow(2, attempt)));
+          await new Promise(resolve => setTimeout(resolve, 700 * (attempt + 1)));
         }
       }
     }
@@ -3055,15 +3054,15 @@
           renderChatMessages(conv);
         }
       } catch (err) {
-        const fallbackText = buildFallbackMarkdown(chosenAgent.id, userText);
         conv.messages.push({
           role: 'assistant',
           agentId: chosenAgent.id,
-          confidence: state.routingMode === 'auto' ? classification.confidence : 'Manual Selection',
-          reason: state.routingMode === 'auto' ? classification.reason : `Manually routed to ${chosenAgent.name}`,
-          rawText: fallbackText,
-          followUps: buildSmartFollowUps(chosenAgent.id, userText)
+          confidence: 'Service unavailable',
+          reason: 'AI request failed',
+          rawText: `**I couldn't generate an AI answer.** ${escapeHtml(err.message || 'Please check the API configuration and try again.')}\n\nYour question has not been answered with a made-up template. Please try again after the AI service is configured.`,
+          followUps: []
         });
+        document.getElementById('chat-routing-trace').textContent = 'AI service unavailable — check deployment configuration';
         renderChatMessages(conv);
       } finally {
         state.isGenerating = false;
