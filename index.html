@@ -2063,7 +2063,8 @@ const SPECIALIST_AGENTS = {
 
     function normalizeMathDelimiters(text) {
       if (!text) return '';
-      // Keep code samples intact while formatting mathematical prose consistently.
+
+      // Keep code samples untouched; only normalize mathematical prose for MathJax.
       const codeBlocks = [];
       const tick = String.fromCharCode(96);
       const codePattern = new RegExp(tick + '{3}[\\s\\S]*?' + tick + '{3}|' + tick + '[^' + tick + '\\n]*' + tick, 'g');
@@ -2073,33 +2074,11 @@ const SPECIALIST_AGENTS = {
         return token;
       });
 
-      // Remove math delimiters whether the model uses dollar, slash-parenthesis, or slash-bracket notation.
+      // MathJax is configured for \\(...\\) and \\[...\\]. Convert dollar math
+      // wrappers to those delimiters instead of deleting them or damaging the formula.
       output = output
-        .replace(/\\\[([\s\S]*?)\\\]/g, '$1')
-        .replace(/\\\(([\s\S]*?)\\\)/g, '$1')
-        .replace(/\$\$([\s\S]*?)\$\$/g, '$1')
-        .replace(/\$([^$\r\n]+?)\$/g, '$1')
-        .replace(/\\?\$/g, '')
-        .replace(/\\frac\s*\{([^{}]+)\}\s*\{([^{}]+)\}/g, '$1/$2')
-        .replace(/\\sqrt\s*\{([^{}]+)\}/g, '√$1')
-        .replace(/\\sqrt\s*([A-Za-z0-9]+)/g, '√$1')
-        .replace(/\\(?:text|mathrm|mathbf|operatorname)\s*\{([^{}]*)\}/g, '$1')
-        .replace(/\\(?:left|right|displaystyle|,|;|quad|qquad)/g, ' ')
-        .replace(/\\cdot\b/g, '·').replace(/\\times\b/g, '×').replace(/\\div\b/g, '÷')
-        .replace(/\\pm\b/g, '±').replace(/\\leq?\b/g, '≤').replace(/\\geq?\b/g, '≥')
-        .replace(/\\neq\b/g, '≠').replace(/\\approx\b/g, '≈').replace(/\\infty\b/g, '∞')
-        .replace(/\\pi\b/g, 'π').replace(/\\theta\b/g, 'θ').replace(/\\alpha\b/g, 'α').replace(/\\beta\b/g, 'β')
-        .replace(/\\(?:implies|Rightarrow)\b/g, '⇒').replace(/\\(?:to|rightarrow)\b/g, '→')
-        .replace(/\\(?:begin|end)\s*\{(?:aligned|align|equation|displaymath|math)\}/g, '')
-        .replace(/\\(?:boxed|overline|underline)\s*\{([^{}]*)\}/g, '$1')
-        .replace(/\\[,;!]/g, ' ')
-        .replace(/\^\{([0-9+\-=()]+)\}/g, (_, value) => {
-          const map = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','+':'⁺','-':'⁻','=':'⁼','(':'⁽',')':'⁾' };
-          return Array.from(value, ch => map[ch] || ch).join('');
-        })
-        .replace(/\^([0-9])/g, (_, value) => ({'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'}[value] || value))
-        .replace(/\\\\/g, '\n')
-        .replace(/[ \t]{2,}/g, ' ');
+        .replace(/\$\$([\s\S]*?)\$\$/g, (_, expression) => '\\[' + expression.trim() + '\\]')
+        .replace(/(?<!\\)\$([^$\r\n]+?)(?<!\\)\$/g, (_, expression) => '\\(' + expression.trim() + '\\)');
 
       codeBlocks.forEach((code, index) => {
         output = output.replace('NEXAMIND_CODE_BLOCK_' + index + '_END', code);
