@@ -157,3 +157,16 @@ This project is developed for educational, demonstration, and development purpos
 ---
 
 **NexaMind AI – One Intelligence. Multiple Possibilities.**
+
+
+## 🔌 Enable real AI chat on Vercel
+
+The chat interface uses a server-side Vercel Function at `/api/chat`. The Gemini API key must never be placed in `index.html`.
+
+1. Create a Gemini API key in Google AI Studio.
+2. Open your Vercel project → **Settings** → **Environment Variables**.
+3. Add `GEMINI_API_KEY` and paste the key as its value. Enable it for Production and Preview as needed.
+4. Redeploy the project so the serverless function receives the new variable.
+5. Open the deployed app and test a new conversation with two related follow-up messages.
+
+The function calls Gemini 2.5 Flash from the server. If the key is missing or Gemini returns an error, the chat displays a clear configuration/service error instead of pretending a canned template is an AI answer. Conversation turns are sent to the model for context; the browser does not expose the secret key.
