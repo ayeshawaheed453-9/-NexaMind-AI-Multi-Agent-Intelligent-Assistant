@@ -2067,7 +2067,7 @@ const SPECIALIST_AGENTS = {
       // Display math first, then inline math. Unpaired currency symbols remain unchanged.
       return String(text)
         .replace(/\$\$([\\s\\S]+?)\$\$/g, (_, equation) => `${String.fromCharCode(92)}[${equation}${String.fromCharCode(92)}]`)
-        .replace(/(?<!\\\\)\$([^$\\n]+?)(?<!\\\\)\$/g, (_, equation) => `${String.fromCharCode(92)}(${equation}${String.fromCharCode(92)})`);
+        .replace(/\$([^$\r\n]+?)\$/g, (_, equation) => `${String.fromCharCode(92)}(${equation}${String.fromCharCode(92)})`);
     }
 
     function renderMarkdown(mdText) {
