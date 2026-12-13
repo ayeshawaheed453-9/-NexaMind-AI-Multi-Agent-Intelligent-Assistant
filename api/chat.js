@@ -1,5 +1,26 @@
-// Vercel Serverless Function: POST /api/chat
-// Configure GEMINI_API_KEY in Vercel Project Settings -> Environment Variables.
+// Secure Vercel Serverless Function: POST /api/chat
+// Set GEMINI_API_KEY in Vercel Project Settings -> Environment Variables.
+const MODEL_ID = 'gemini-3.8-flash';
+
+const BASE_INSTRUCTIONS = `
+You are NexaMind, a helpful general-purpose conversational AI assistant.
+Be natural, warm, clear, accurate, and context-aware. Answer the user's actual question directly.
+Use plain language and normal paragraphs by default. Avoid unnecessary headings, bullet lists,
+emojis, arrows, decorative characters, repeated introductions, and irrelevant mathematical symbols.
+Do not pretend to have performed actions, checked live information, or verified facts that you have not.
+If uncertain, be transparent. Ask a concise clarification only when it is genuinely necessary.
+
+For mathematics:
+Act as a careful mathematics tutor. Read the problem precisely, identify the known values and goal,
+select a valid method, show the essential steps in order, and explain transformations.
+Use standard notation consistently and only where it helps. Check signs, arithmetic, units,
+domains, assumptions, and edge cases. Verify the result by substitution or another suitable check
+when possible. Do not fabricate a solution if the problem is incomplete or ambiguous.
+Use LaTeX for equations only; keep ordinary prose free of decorative symbols.
+
+For follow-up messages, use the supplied conversation history and preserve context.
+`;
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
@@ -8,28 +29,37 @@ export default async function handler(req, res) {
 
   if (!process.env.GEMINI_API_KEY) {
     return res.status(503).json({
-      error: 'AI is not configured yet. Add GEMINI_API_KEY to your Vercel environment variables and redeploy.'
+      error: 'AI is not configured. Add GEMINI_API_KEY to Vercel Environment Variables for Production, then redeploy.'
     });
   }
 
   try {
     const body = req.body || {};
     if (!Array.isArray(body.contents) || body.contents.length === 0) {
-      return res.status(400).json({ error: 'A conversation with at least one message is required.' });
+      return res.status(400).json({ error: 'Please send a message before requesting a response.' });
     }
 
-    const contents = body.contents.slice(-24).map((message) => {
+    const contents = body.contents.slice(-30).map((message) => {
       const role = message?.role === 'model' ? 'model' : 'user';
-      const text = Array.isArray(message?.parts)
+      const messageText = Array.isArray(message?.parts)
         ? message.parts.map(part => typeof part?.text === 'string' ? part.text : '').join('\n').trim()
         : '';
-      if (!text) throw new Error('Every conversation message must contain text.');
-      return { role, parts: [{ text: text.slice(0, 16000) }] };
+      if (!messageText) throw new Error('A conversation message was empty. Please send your message again.');
+      return { role, parts: [{ text: messageText.slice(0, 20000) }] };
     });
 
-    const systemText = body.systemInstruction?.parts?.map(part => part?.text || '').join('\n').slice(0, 12000) || '';
+    const suppliedInstruction = body.systemInstruction?.parts
+      ?.map(part => typeof part?.text === 'string' ? part.text : '')
+      .join('\n')
+      .slice(0, 14000) || '';
+
+    const requestedTemperature = Number(body.generationConfig?.temperature);
+    const temperature = Number.isFinite(requestedTemperature)
+      ? Math.min(1.2, Math.max(0.1, requestedTemperature))
+      : 0.65;
+
     const upstream = await fetch(
-      'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',
+      `https://generativelanguage.googleapis.com/v1beta/models/${MODEL_ID}:generateContent`,
       {
         method: 'POST',
         headers: {
@@ -38,16 +68,25 @@ export default async function handler(req, res) {
         },
         body: JSON.stringify({
           contents,
-          systemInstruction: systemText ? { parts: [{ text: systemText }] } : undefined,
-          generationConfig: { maxOutputTokens: 4096 }
+          systemInstruction: {
+            parts: [{ text: suppliedInstruction
+              ? BASE_INSTRUCTIONS + '\n\nSpecialist instructions:\n' + suppliedInstruction
+              : BASE_INSTRUCTIONS }]
+          },
+          generationConfig: {
+            temperature,
+            maxOutputTokens: 8192,
+            topP: 0.9
+          }
         })
       }
     );
 
     const data = await upstream.json().catch(() => ({}));
     if (!upstream.ok) {
-      const message = data?.error?.message || 'The Gemini service rejected the request.';
-      return res.status(upstream.status >= 500 ? 502 : upstream.status).json({ error: message });
+      const detail = data?.error?.message || 'The AI provider rejected the request.';
+      const status = upstream.status === 429 ? 429 : (upstream.status >= 500 ? 502 : 400);
+      return res.status(status).json({ error: detail });
     }
 
     const answer = data?.candidates?.[0]?.content?.parts
@@ -56,14 +95,16 @@ export default async function handler(req, res) {
       .trim();
 
     if (!answer) {
-      return res.status(502).json({ error: 'Gemini returned no answer. Please rephrase your question and try again.' });
+      return res.status(502).json({
+        error: 'The AI did not return a text answer. Please try asking in a different way.'
+      });
     }
 
-    return res.status(200).json({ text: answer });
+    res.setHeader('Cache-Control', 'no-store');
+    return res.status(200).json({ text: answer, model: MODEL_ID });
   } catch (error) {
-    // Network/upstream failures are server errors, not malformed user requests.
-    return res.status(502).json({
-      error: error.message || 'The AI service could not be reached. Please try again.'
+    return res.status(500).json({
+      error: error?.message || 'The chat service could not complete the request. Please try again.'
     });
   }
 }
