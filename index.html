@@ -908,7 +908,7 @@
           <button onclick="switchDashboardTab('settings')" class="text-[#C4B5FD] hover:underline font-mono text-[10px]">Tune</button>
         </div>
         <p class="text-[#B8AACD] leading-snug">
-          Neural Router &amp; Gemini 3 Flash context memory active across all 5 specialists.
+          Neural Router &amp; Gemini 2.5 Flash context memory active across all 5 specialists.
         </p>
       </div>
     </aside>
@@ -932,7 +932,7 @@
         <div class="flex items-center gap-2.5 shrink-0">
           <button onclick="switchDashboardTab('settings')" class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#19112B] hover:border-[#8B5CF6] border border-[#35244D] text-xs transition">
             <span class="w-1.5 h-1.5 rounded-full bg-[#34D399]"></span>
-            <span id="topbar-model-pill" class="font-mono text-[11px] text-[#DDD6FE]">Gemini 3 Flash</span>
+            <span id="topbar-model-pill" class="font-mono text-[11px] text-[#DDD6FE]">Gemini 2.5 Flash</span>
           </button>
           <button onclick="returnToHomepage()" class="px-3 py-1.5 rounded-xl bg-[#19112B] hover:bg-[#211638] border border-[#35244D] text-xs font-medium text-[#C4B5FD] hover:text-[#F8F5FF] transition">
             Back to Landing
@@ -1008,7 +1008,7 @@
                 <span class="text-xs font-mono uppercase text-[#B8AACD]">Active Engine</span>
                 <span class="p-2 rounded-lg bg-[#A855F7]/20 text-[#A855F7]"><i data-lucide="cpu" class="w-4 h-4"></i></span>
               </div>
-              <div id="metric-selected-model" class="text-xl font-extrabold text-[#F8F5FF] truncate">Gemini 3 Flash</div>
+              <div id="metric-selected-model" class="text-xl font-extrabold text-[#F8F5FF] truncate">Gemini 2.5 Flash</div>
               <p class="text-xs text-[#C4B5FD] mt-1 font-mono">Multi-Turn Context Memory</p>
             </div>
           </div>
@@ -1072,7 +1072,7 @@
                     <span class="font-mono text-[#34D399] font-semibold">● Online</span>
                   </div>
                   <div class="flex items-center justify-between p-2.5 rounded-lg bg-[#090611] border border-[#35244D]">
-                    <span class="text-[#B8AACD]">Gemini 3 Flash Inference</span>
+                    <span class="text-[#B8AACD]">Gemini 2.5 Flash Inference</span>
                     <span class="font-mono text-[#34D399] font-semibold">● Ready</span>
                   </div>
                   <div class="flex items-center justify-between p-2.5 rounded-lg bg-[#090611] border border-[#35244D]">
@@ -1474,9 +1474,9 @@
               <div class="p-3.5 rounded-xl bg-[#090611] border border-[#35244D] space-y-2">
                 <label for="pref-model-select" class="text-xs font-semibold text-[#F8F5FF] block">Response Style &amp; Temperature</label>
                 <select id="pref-model-select" onchange="updateModelProfile(this.value)" class="w-full px-3 py-2 rounded-lg bg-[#19112B] border border-[#35244D] text-xs text-[#F8F5FF] outline-none">
-                  <option value="Gemini 3 Flash • Balanced">Gemini 3 Flash • Balanced (Recommended)</option>
-                  <option value="Gemini 3 Flash • Precise">Gemini 3 Flash • Precise &amp; Analytical</option>
-                  <option value="Gemini 3 Flash • Creative">Gemini 3 Flash • Creative &amp; Expressive</option>
+                  <option value="Gemini 2.5 Flash • Balanced">Gemini 2.5 Flash • Balanced (Recommended)</option>
+                  <option value="Gemini 2.5 Flash • Precise">Gemini 2.5 Flash • Precise &amp; Analytical</option>
+                  <option value="Gemini 2.5 Flash • Creative">Gemini 2.5 Flash • Creative &amp; Expressive</option>
                 </select>
               </div>
 
@@ -1739,7 +1739,7 @@
       { title: 'Intelligent Agent Routing', icon: 'git-branch', scope: 'Active in Workspace', desc: 'Analyzes prompt intent in real time and dispatches queries to the highest-fit specialist.', detail: 'Uses keyword & domain intent scoring with confidence indicators and instant routing traces.' },
       { title: 'Multi-Agent Swarm Execution', icon: 'network', scope: 'Multi-Agent Core', desc: 'Chains multiple specialists sequentially so research, math, and coding outputs build upon each other.', detail: 'Passes structured handoff context between specialists before generating an executive synthesis.' },
       { title: 'Manual Specialist Override', icon: 'sliders', scope: 'Active in Workspace', desc: 'Lock any conversation thread directly to a specific specialist whenever strict domain framing is desired.', detail: 'Available directly in the chat header and homepage routing lab.' },
-      { title: 'Multi-Turn Context Memory', icon: 'brain', scope: 'Active in Workspace', desc: 'Retains full conversation history across turns for natural follow-up questions and iterative refinement.', detail: 'Passes ordered user and assistant turns into Gemini 3 Flash inference.' },
+      { title: 'Multi-Turn Context Memory', icon: 'brain', scope: 'Active in Workspace', desc: 'Retains full conversation history across turns for natural follow-up questions and iterative refinement.', detail: 'Passes ordered user and assistant turns into Gemini 2.5 Flash inference.' },
       { title: 'Code Generation & Complexity', icon: 'code-2', scope: 'Active in Workspace', desc: 'Produces syntax-styled code blocks with one-click copy buttons and Big-O complexity breakdowns.', detail: 'Powered by the Coding Agent persona and custom Marked.js code block rendering.' },
       { title: 'Structured Academic Research', icon: 'book-open', scope: 'Active in Workspace', desc: 'Generates literature outlines, architectural comparisons, and structured technical briefings.', detail: 'Powered by the Research Agent persona.' },
       { title: 'Step-by-Step Quantitative Math', icon: 'calculator', scope: 'Active in Workspace', desc: 'Breaks down algebraic equations, probability formulas, and compute estimations with verification.', detail: 'Powered by the Mathematics Agent persona.' },
@@ -1754,7 +1754,7 @@
       { step: '03', name: 'Input Processing', status: 'Active', summary: 'Sanitizes user text, attaches multi-turn thread history, and checks routing mode flags.', io: 'Validated Context Payload', tech: 'Client Input Guard' },
       { step: '04', name: 'Intelligent Agent Router', status: 'Active', summary: 'Classifies domain intent and decides between single-specialist dispatch or sequential Swarm orchestration.', io: 'Specialist Plan & Confidence', tech: 'Heuristic + Intent Classifier' },
       { step: '05', name: 'Specialist AI Agent', status: 'Active', summary: 'Injects tailored domain instructions (Research, Coding, Writing, Math, or General) and prior handoffs.', io: 'Scoped System Persona', tech: '5 Specialist Profiles' },
-      { step: '06', name: 'Language Model', status: 'Gemini Engine', summary: 'Executes low-latency reasoning, code synthesis, and multi-agent executive synthesis.', io: 'Structured Markdown Stream', tech: 'Gemini 3 Flash' },
+      { step: '06', name: 'Language Model', status: 'Gemini Engine', summary: 'Executes low-latency reasoning, code synthesis, and multi-agent executive synthesis.', io: 'Structured Markdown Stream', tech: 'Gemini 2.5 Flash' },
       { step: '07', name: 'Response', status: 'Active', summary: 'Renders formatted Markdown, copyable code blocks, handoff traces, and follow-up chips.', io: 'Interactive Message Card', tech: 'Marked.js + Smooth Reveal' }
     ];
 
@@ -1762,7 +1762,7 @@
       { name: 'HTML5 & CSS3', badge: 'Frontend Core', color: '#C4B5FD', role: 'Semantic Structure & Quantum Theme', desc: 'Provides accessible layout semantics, custom animations, and Quantum Purple glassmorphic surfaces.' },
       { name: 'Tailwind CSS', badge: 'Design System', color: '#A855F7', role: 'Responsive Utility Framework', desc: 'Powers utility-first responsive grids, dark surfaces, and consistent spacing across mobile and desktop.' },
       { name: 'JavaScript (ES6+)', badge: 'Orchestration', color: '#8B5CF6', role: 'Routing & Swarm Engine', desc: 'Manages intent classification, sequential multi-agent handoffs, conversation state, and DOM rendering.' },
-      { name: 'Gemini 3 Flash API', badge: 'Inference Engine', color: '#34D399', role: 'Multi-Turn & Swarm Intelligence', desc: 'Powers live specialist reasoning, code generation, and multi-agent executive synthesis.' },
+      { name: 'Gemini 2.5 Flash API', badge: 'Inference Engine', color: '#34D399', role: 'Multi-Turn & Swarm Intelligence', desc: 'Powers live specialist reasoning, code generation, and multi-agent executive synthesis.' },
       { name: 'Python 3.11+', badge: 'Backend Runtime', color: '#DDD6FE', role: 'Server-Side Agent Orchestration', desc: 'Production backend runtime for server-side agent pipelines, data connectors, and credential isolation.' },
       { name: 'Streamlit', badge: 'Python Interface', color: '#E879F9', role: 'Data Science & Internal UI', desc: 'Python-native interface layer for rapid analytical workflows and internal enterprise tooling.' },
       { name: 'GitHub', badge: 'Source Control', color: '#B8AACD', role: 'Version Control & CI/CD', desc: 'Manages repository history, pull request reviews, and automated continuous deployment workflows.' },
@@ -1900,7 +1900,7 @@
       showRoutingBanner: true,
       smoothTyping: true,
       isGenerating: false,
-      selectedModel: 'Gemini 3 Flash • Balanced'
+      selectedModel: 'Gemini 2.5 Flash • Balanced'
     };
 
     // =========================================================================
@@ -2858,7 +2858,7 @@
               ${followUpsHtml}
               <div class="pt-2 border-t border-[#35244D]/70 flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono text-[#827493]">
                 <span>${escapeHtml(msg.reason || 'Domain matched')}</span>
-                <span class="text-[#C4B5FD]">Gemini 3 Flash</span>
+                <span class="text-[#C4B5FD]">Gemini 2.5 Flash</span>
               </div>
             </div>
           </div>
@@ -2983,7 +2983,7 @@
       renderSuggestedPrompts(chosenAgent);
 
       document.getElementById('chat-routing-trace').textContent =
-        `Active Flow: USER QUERY → ${chosenAgent.name.toUpperCase()} → GEMINI 3 FLASH INFERENCE...`;
+        `Active Flow: USER QUERY → ${chosenAgent.name.toUpperCase()} → GEMINI AI INFERENCE...`;
 
       // Show animated typing indicator
       const container = document.getElementById('chat-messages-container');
@@ -3012,9 +3012,9 @@
       }));
 
       const tempMap = {
-        'Gemini 3 Flash • Balanced': 0.7,
-        'Gemini 3 Flash • Precise': 0.25,
-        'Gemini 3 Flash • Creative': 1.0
+        'Gemini 2.5 Flash • Balanced': 0.7,
+        'Gemini 2.5 Flash • Precise': 0.25,
+        'Gemini 2.5 Flash • Creative': 1.0
       };
 
       const payload = {
@@ -3149,7 +3149,7 @@ You are in an ongoing conversation. Answer the user's LATEST message directly an
 
         const elapsed = ((performance.now() - t0) / 1000).toFixed(1) + 's';
         step.duration = elapsed;
-        step.status = 'completed';
+        if (step.status !== 'failed') step.status = 'completed';
         priorFindings.push(`[${specialist.name} — ${step.task}]:\n${step.output}`);
         renderChatMessages(conv);
       }
@@ -3158,26 +3158,39 @@ You are in an ongoing conversation. Answer the user's LATEST message directly an
       document.getElementById('chat-routing-trace').textContent =
         `Swarm Synthesis: COMBINING ${pipelineSteps.length} SPECIALIST OUTPUTS...`;
 
+      const synthesisHistory = conv.messages
+        .filter(message => message !== swarmMsg)
+        .slice(0, -1)
+        .slice(-12)
+        .map(message => ({
+          role: message.role === 'assistant' ? 'model' : 'user',
+          parts: [{ text: message.role === 'assistant' ? (message.rawText || '') : (message.text || '') }]
+        }))
+        .filter(message => message.parts[0].text.trim());
+
       const synthesisPayload = {
-        contents: [{
-          role: 'user',
-          parts: [{
-            text: `Original User Request: "${userText}"\n\nSpecialist Team Contributions:\n${priorFindings.join('\n\n')}\n\nSynthesize these specialist findings into one cohesive, well-structured, executive-grade response with clear headings, verified math/analysis, and clean code blocks if applicable.`
-          }]
-        }],
+        contents: [
+          ...synthesisHistory,
+          {
+            role: 'user',
+            parts: [{
+              text: `Answer the user's latest request: "${userText}"\n\nSpecialist Team Contributions:\n${priorFindings.join('\n\n')}\n\nUse the conversation history only to understand context and follow-up references. Produce one direct, cohesive, accurate response. Do not repeat earlier questions or answers. If a specialist failed, do not present its missing contribution as completed or invent facts. Use clear headings and code blocks only when useful.`
+            }]
+          }
+        ],
         systemInstruction: {
           parts: [{
-            text: 'You are the NexaMind Swarm Lead Synthesizer. Integrate all specialist contributions seamlessly into a unified, authoritative, well-formatted Markdown response without redundant filler.'
+            text: 'You are the NexaMind Swarm Lead Synthesizer. Answer the latest user request directly, preserve conversational continuity, remove redundant content, and clearly distinguish uncertainty from verified conclusions.'
           }]
         },
-        generationConfig: { temperature: 0.5 }
+        generationConfig: { temperature: 0.35 }
       };
 
       let finalSynthesis = '';
       try {
         finalSynthesis = await callGeminiWithRetry(synthesisPayload, 2);
       } catch (e) {
-        finalSynthesis = `**The multi-agent answer could not be completed.** ${e.message || 'The AI service is unavailable.'}\n\nPlease check that GEMINI_API_KEY is configured in Vercel, redeploy the project, and try again. No template answer has been substituted.`;
+        finalSynthesis = `**The final AI synthesis failed.** ${e.message || 'The AI service is unavailable.'}\n\nThe specialist results are shown above. Check the Gemini API configuration and try again.`;
       }
 
       swarmMsg.followUps = buildSmartFollowUps(swarmMsg.agentId, userText);
