@@ -2956,10 +2956,20 @@
       const shouldRunSwarm = state.routingMode === 'swarm' || (state.routingMode === 'auto' && classification.isMultiDomain);
 
       if (shouldRunSwarm) {
-        await executeMultiAgentSwarm(conv, userText);
-        state.isGenerating = false;
-        if (sendBtn) sendBtn.disabled = false;
-        renderChatMessages(conv);
+        try {
+          await executeMultiAgentSwarm(conv, userText);
+        } catch (err) {
+          conv.messages.push({
+            role: 'assistant',
+            agentId: classification.agent.id || 'general',
+            rawText: `I couldn't complete the multi-agent response. ${escapeHtml(err.message || 'Please try again.')}`,
+            followUps: ['Try again']
+          });
+        } finally {
+          state.isGenerating = false;
+          if (sendBtn) sendBtn.disabled = false;
+          renderChatMessages(conv);
+        }
         return;
       }
 
@@ -3134,15 +3144,15 @@ Keep the conversation coherent across turns. Answer the user's actual request, n
         try {
           const stepOutput = await callGeminiWithRetry(stepPayload, 2);
           step.output = stepOutput.trim();
+          step.status = 'completed';
+          priorFindings.push(`[${specialist.name}]:\n${step.output}`);
         } catch (e) {
           step.status = 'failed';
-          step.output = `Live AI response unavailable for this specialist: ${e.message || 'Please try again.'}`;
+          step.output = `This specialist could not complete its part: ${e.message || 'Please try again.'}`;
         }
 
         const elapsed = ((performance.now() - t0) / 1000).toFixed(1) + 's';
         step.duration = elapsed;
-        step.status = 'completed';
-        priorFindings.push(`[${specialist.name} — ${step.task}]:\n${step.output}`);
         renderChatMessages(conv);
       }
 
@@ -3150,26 +3160,30 @@ Keep the conversation coherent across turns. Answer the user's actual request, n
       document.getElementById('chat-routing-trace').textContent =
         `Swarm Synthesis: COMBINING ${pipelineSteps.length} SPECIALIST OUTPUTS...`;
 
-      const synthesisPayload = {
-        contents: [{
-          role: 'user',
-          parts: [{
-            text: `Original User Request: "${userText}"\n\nSpecialist Team Contributions:\n${priorFindings.join('\n\n')}\n\nSynthesize these specialist findings into one cohesive, well-structured, executive-grade response with clear headings, verified math/analysis, and clean code blocks if applicable.`
-          }]
-        }],
-        systemInstruction: {
-          parts: [{
-            text: 'You are the NexaMind Swarm Lead Synthesizer. Integrate all specialist contributions seamlessly into a unified, authoritative, well-formatted Markdown response without redundant filler.'
-          }]
-        },
-        generationConfig: { temperature: 0.5 }
-      };
-
       let finalSynthesis = '';
-      try {
-        finalSynthesis = await callGeminiWithRetry(synthesisPayload, 2);
-      } catch (e) {
-        finalSynthesis = `The multi-agent synthesis could not be completed because the live AI service returned an error. Here are the specialist results that were successfully generated:\n\n${priorFindings.join('\n\n---\n\n')}\n\nPlease try again when the AI service is available.`;
+      if (priorFindings.length === 0) {
+        finalSynthesis = 'I could not get a successful result from the specialist agents. Please try again in a moment.';
+      } else {
+        const synthesisPayload = {
+          contents: [{
+            role: 'user',
+            parts: [{
+              text: `Answer the user's original request directly: "${userText}"\n\nUse these specialist notes only as supporting context:\n${priorFindings.join('\n\n')}\n\nWrite one natural, coherent answer for the user. Do not mention internal agents, handoffs, routing, or the synthesis process. Do not force headings, bullet lists, links, symbols, or decorative formatting. Use mathematical notation only where it is needed to solve the actual problem. Check important calculations and preserve useful links only when a specialist has supplied a relevant, valid link.`
+            }]
+          }],
+          systemInstruction: {
+            parts: [{
+              text: 'You are NexaMind. Give a clear, accurate, natural answer to the user's exact request. Be concise unless detail is needed. Do not invent information or links. For mathematics, show valid steps and verify the result. Use plain prose by default and format only when it improves clarity.'
+            }]
+          },
+          generationConfig: { temperature: 0.35 }
+        };
+
+        try {
+          finalSynthesis = await callGeminiWithRetry(synthesisPayload, 2);
+        } catch (e) {
+          finalSynthesis = `I couldn't complete the combined response, but these specialist findings are available:\n\n${priorFindings.join('\n\n')}\n\nPlease try again when the AI service is available.`;
+        }
       }
 
       swarmMsg.followUps = buildSmartFollowUps(swarmMsg.agentId, userText);
