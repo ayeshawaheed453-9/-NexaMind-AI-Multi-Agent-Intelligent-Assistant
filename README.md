@@ -70,6 +70,8 @@ The design focuses on readability, visual consistency, modern dashboard componen
 ```text
 NexaMind-AI/
 │
+├── api/
+│   └── chat.js
 ├── index.html
 └── README.md
 ```
@@ -90,11 +92,9 @@ cd NexaMind-AI
 
 ### 3. Run the Application
 
-Open `index.html` in your web browser.
+The live AI chat requires the serverless endpoint in `api/chat.js`; opening `index.html` directly with `file://` or using a static-only host will not run the AI backend.
 
-You can also use the **Live Server** extension in Visual Studio Code.
-
-No Python environment or package installation is required to open the current frontend version.
+Deploy the repository to **Vercel** and add the `GEMINI_API_KEY` environment variable before testing chat. For local development, install the Vercel CLI and run `vercel dev` from the repository root after setting the same environment variable locally.
 
 ## ⚙️ Application Architecture
 
@@ -106,7 +106,7 @@ The interface demonstrates a multi-agent workflow through the following conceptu
 4. The workspace provides the conversational interface.
 5. Conversation management organizes session threads.
 
-**Implementation note:** The current project is a frontend interface and interactive prototype. Actual AI-generated responses, real multi-agent orchestration, persistent conversation storage, and live model execution require a connected backend and configured AI model API.
+**Implementation note:** The project now includes a Gemini-backed serverless chat endpoint and multi-agent request orchestration. Live model responses require a valid `GEMINI_API_KEY` configured in the Vercel environment. Conversation history is currently maintained in the active browser session; persistent cross-device storage and authentication are not included.
 
 ## 🔐 Security & Responsible AI
 
