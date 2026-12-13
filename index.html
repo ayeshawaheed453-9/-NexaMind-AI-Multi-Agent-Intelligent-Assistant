@@ -3197,7 +3197,7 @@ Keep the conversation coherent across turns. Answer the user's actual request, n
           contents: [{
             role: 'user',
             parts: [{
-              text: `Answer the user's original request directly: "${userText}"\n\nUse these specialist notes only as supporting context:\n${priorFindings.join('\n\n')}\n\nWrite one natural, coherent answer for the user. Do not mention internal agents, handoffs, routing, or the synthesis process. Do not force headings, bullet lists, links, symbols, or decorative formatting. Use mathematical notation only where it is needed to solve the actual problem. Check important calculations and preserve useful links only when a specialist has supplied a relevant, valid link.`
+              text: `Answer the user's original request directly: "${userText}"\n\nUse these specialist notes only as supporting context:\n${priorFindings.join('\n\n')}\n\nWrite one natural, coherent answer for the user. Do not mention internal agents, handoffs, routing, or the synthesis process. Do not force headings, bullet lists, links, symbols, or decorative formatting. Use mathematical notation only where it is needed to solve the actual problem. Do not wrap ordinary prose, numbers, or the whole answer in dollar signs; use math delimiters only around actual equations or expressions. Check important calculations and preserve useful links only when a specialist has supplied a relevant, valid link.`
             }]
           }],
           systemInstruction: {
