@@ -3021,7 +3021,8 @@
         contents,
         systemInstruction: {
           parts: [{
-            text: `${chosenAgent.systemInstruction} Maintain natural multi-turn conversational continuity with prior messages in the thread. Format your response cleanly with Markdown.`
+            text: `${chosenAgent.systemInstruction}
+You are in an ongoing conversation. Answer the user's LATEST message directly and use earlier turns only when needed to understand references such as "it", "that", "continue", or "explain more". Do not repeat earlier questions or copy previous answers. Do not restart the conversation or give a generic template. If the user asks a follow-up, continue from the exact previous topic. If essential information is missing, ask one short clarification question. Be accurate, useful, and appropriately detailed. Format responses with clean Markdown.`
           }]
         },
         generationConfig: {
@@ -3129,7 +3130,8 @@
           const stepOutput = await callGeminiWithRetry(stepPayload, 2);
           step.output = stepOutput.trim();
         } catch (e) {
-          step.output = buildFallbackMarkdown(specialist.id, userText).split('\n').slice(0, 5).join('\n');
+          step.output = `AI service error: ${e.message || 'This specialist could not respond.'}`;
+          step.status = 'failed';
         }
 
         const elapsed = ((performance.now() - t0) / 1000).toFixed(1) + 's';
@@ -3162,7 +3164,7 @@
       try {
         finalSynthesis = await callGeminiWithRetry(synthesisPayload, 2);
       } catch (e) {
-        finalSynthesis = `### Unified Multi-Agent Synthesis\n\n${priorFindings.join('\n\n---\n\n')}`;
+        finalSynthesis = `**The multi-agent answer could not be completed.** ${e.message || 'The AI service is unavailable.'}\n\nPlease check that GEMINI_API_KEY is configured in Vercel, redeploy the project, and try again. No template answer has been substituted.`;
       }
 
       swarmMsg.followUps = buildSmartFollowUps(swarmMsg.agentId, userText);
