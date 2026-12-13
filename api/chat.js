@@ -28,13 +28,8 @@ export default async function handler(req, res) {
     });
 
     const systemText = body.systemInstruction?.parts?.map(part => part?.text || '').join('\n').slice(0, 12000) || '';
-    const generationConfig = body.generationConfig || {};
-    const temperature = Number.isFinite(generationConfig.temperature)
-      ? Math.min(1.2, Math.max(0, generationConfig.temperature))
-      : 0.6;
-
     const upstream = await fetch(
-      'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',
       {
         method: 'POST',
         headers: {
@@ -44,7 +39,7 @@ export default async function handler(req, res) {
         body: JSON.stringify({
           contents,
           systemInstruction: systemText ? { parts: [{ text: systemText }] } : undefined,
-          generationConfig: { temperature, maxOutputTokens: 4096 }
+          generationConfig: { maxOutputTokens: 4096 }
         })
       }
     );
