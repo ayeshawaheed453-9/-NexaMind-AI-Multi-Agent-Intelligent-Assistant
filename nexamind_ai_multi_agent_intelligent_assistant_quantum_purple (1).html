@@ -1,0 +1,3444 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NexaMind AI – Multi-Agent Intelligent Assistant</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            qp: {
+              main: '#090611',
+              secondary: '#100B1D',
+              sidebar: '#120D21',
+              card: '#19112B',
+              elevated: '#211638',
+              primary: '#8B5CF6',
+              violet: '#A855F7',
+              lavender: '#C4B5FD',
+              highlight: '#DDD6FE',
+              text: '#F8F5FF',
+              subtext: '#B8AACD',
+              muted: '#827493',
+              border: '#35244D',
+              success: '#34D399',
+              warning: '#FBBF24',
+              error: '#FB7185'
+            }
+          },
+          boxShadow: {
+            'soft-purple': '0 16px 40px -12px rgba(9, 6, 17, 0.85)',
+            'glow-purple': '0 0 28px -6px rgba(139, 92, 246, 0.38)',
+            'glow-violet': '0 0 28px -6px rgba(168, 85, 247, 0.35)',
+            'glow-lavender': '0 0 24px -6px rgba(196, 181, 253, 0.25)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --qp-main: #090611;
+      --qp-secondary: #100B1D;
+      --qp-sidebar: #120D21;
+      --qp-card: #19112B;
+      --qp-elevated: #211638;
+      --qp-primary: #8B5CF6;
+      --qp-violet: #A855F7;
+      --qp-lavender: #C4B5FD;
+      --qp-highlight: #DDD6FE;
+      --qp-text: #F8F5FF;
+      --qp-subtext: #B8AACD;
+      --qp-muted: #827493;
+      --qp-border: #35244D;
+    }
+
+    body {
+      background-color: var(--qp-main);
+      color: var(--qp-text);
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    .quantum-grid {
+      background-size: 48px 48px;
+      background-image:
+        linear-gradient(to right, rgba(139, 92, 246, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(168, 85, 247, 0.045) 1px, transparent 1px);
+    }
+
+    .glass-card {
+      background: rgba(25, 17, 43, 0.78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid #35244D;
+    }
+
+    .glass-elevated {
+      background: linear-gradient(155deg, rgba(33, 22, 56, 0.92), rgba(25, 17, 43, 0.96));
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid #35244D;
+    }
+
+    .card-hover {
+      position: relative;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, box-shadow 0.28s ease;
+    }
+    .card-hover::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1px;
+      background: radial-gradient(
+        420px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+        rgba(196, 181, 253, 0.38),
+        rgba(139, 92, 246, 0.12) 40%,
+        transparent 75%
+      );
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+    }
+    .card-hover:hover::before {
+      opacity: 1;
+    }
+    .card-hover:hover {
+      transform: translateY(-3px);
+      border-color: rgba(168, 85, 247, 0.72);
+      box-shadow: 0 18px 42px -12px rgba(139, 92, 246, 0.36), 0 0 22px -6px rgba(196, 181, 253, 0.18);
+    }
+
+    @keyframes gradientShift {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+    .animate-gradient-text {
+      background-size: 200% auto;
+      animation: gradientShift 6s ease-in-out infinite;
+    }
+
+    @keyframes corePulseRing {
+      0% { transform: scale(0.95); opacity: 0.55; }
+      50% { transform: scale(1.06); opacity: 0.95; }
+      100% { transform: scale(0.95); opacity: 0.55; }
+    }
+    .core-pulse-ring {
+      transform-origin: 280px 165px;
+      animation: corePulseRing 4s ease-in-out infinite;
+    }
+    .card-hover:hover {
+      transform: translateY(-2px);
+      border-color: rgba(168, 85, 247, 0.65);
+      box-shadow: 0 14px 36px -10px rgba(139, 92, 246, 0.28);
+    }
+
+    .btn-quantum {
+      background: linear-gradient(135deg, #8B5CF6 0%, #A855F7 100%);
+      transition: opacity 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+    }
+    .btn-quantum:hover {
+      opacity: 0.94;
+      box-shadow: 0 0 26px -4px rgba(168, 85, 247, 0.5);
+    }
+    .btn-quantum:active {
+      transform: scale(0.99);
+    }
+
+    .no-glow .shadow-glow-purple,
+    .no-glow .shadow-glow-violet,
+    .no-glow .shadow-glow-lavender,
+    .no-glow .ambient-orb {
+      box-shadow: none !important;
+      opacity: 0.2 !important;
+    }
+
+    .compact-ui .glass-card,
+    .compact-ui .glass-elevated {
+      padding: 1rem !important;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .float-slow { animation: floatSlow 5.2s ease-in-out infinite; }
+    .float-slow-delay { animation: floatSlow 6.2s ease-in-out 1.4s infinite; }
+
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -24; }
+    }
+    .animate-dash {
+      stroke-dasharray: 6 6;
+      animation: dashFlow 1.5s linear infinite;
+    }
+
+    @keyframes spinOrbit {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .orbit-ring {
+      transform-origin: center;
+      animation: spinOrbit 38s linear infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 80%, 100% { transform: scale(0.75); opacity: 0.45; }
+      40% { transform: scale(1.15); opacity: 1; }
+    }
+    .typing-dot:nth-child(1) { animation: pulseDot 1.2s infinite 0s; }
+    .typing-dot:nth-child(2) { animation: pulseDot 1.2s infinite 0.2s; }
+    .typing-dot:nth-child(3) { animation: pulseDot 1.2s infinite 0.4s; }
+
+    /* Premium Quantum Animations & Micro-Interactions */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .animate-section-in {
+      animation: fadeSlideUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .stagger-card {
+      opacity: 0;
+      animation: fadeSlideUp 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes auroraBreath {
+      0%, 100% { transform: translate(0px, 0px) scale(1); opacity: 0.75; }
+      50% { transform: translate(18px, -14px) scale(1.06); opacity: 1; }
+    }
+    .aurora-orb {
+      animation: auroraBreath 11s ease-in-out infinite;
+    }
+    .aurora-orb-alt {
+      animation: auroraBreath 14s ease-in-out 3s infinite reverse;
+    }
+
+    @keyframes buttonShimmer {
+      0% { transform: translateX(-140%) skewX(-20deg); }
+      100% { transform: translateX(240%) skewX(-20deg); }
+    }
+    .btn-quantum {
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-quantum::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      width: 45%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.24), transparent);
+      transform: translateX(-140%) skewX(-20deg);
+      pointer-events: none;
+    }
+    .btn-quantum:hover::after {
+      animation: buttonShimmer 0.85s ease-out;
+    }
+
+    @keyframes msgPopIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .chat-msg-enter {
+      animation: msgPopIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes packetTravel {
+      0% { stroke-dashoffset: 48; }
+      100% { stroke-dashoffset: 0; }
+    }
+    .neural-pulse-line {
+      stroke-dasharray: 8 16;
+      animation: packetTravel 1.8s linear infinite;
+    }
+
+    /* Architectural Section Heading Lines */
+    .heading-accent-line {
+      height: 2px;
+      width: 56px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #8B5CF6 0%, #C4B5FD 60%, transparent 100%);
+      box-shadow: 0 0 14px rgba(168, 85, 247, 0.55);
+    }
+
+    .heading-divider-line {
+      height: 1px;
+      flex: 1;
+      background: linear-gradient(90deg, rgba(139, 92, 246, 0.55) 0%, rgba(53, 36, 77, 0.45) 55%, transparent 100%);
+    }
+
+    .heading-eyebrow-rule {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .heading-eyebrow-rule::before {
+      content: '';
+      width: 22px;
+      height: 1.5px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #8B5CF6, #C4B5FD);
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #090611; }
+    ::-webkit-scrollbar-thumb { background: #35244D; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #8B5CF6; }
+
+    /* Formatted Assistant Markdown Prose */
+    .assistant-prose p { margin-bottom: 0.75rem; line-height: 1.7; color: #F8F5FF; }
+    .assistant-prose p:last-child { margin-bottom: 0; }
+    .assistant-prose h1, .assistant-prose h2, .assistant-prose h3, .assistant-prose h4 {
+      font-weight: 700;
+      color: #DDD6FE;
+      margin: 1rem 0 0.45rem;
+      line-height: 1.35;
+    }
+    .assistant-prose h2 { font-size: 1.08rem; }
+    .assistant-prose h3 { font-size: 0.98rem; }
+    .assistant-prose h4 { font-size: 0.92rem; }
+    .assistant-prose ul, .assistant-prose ol { padding-left: 1.35rem; margin-bottom: 0.85rem; color: #E2D9F3; }
+    .assistant-prose ul { list-style-type: disc; }
+    .assistant-prose ol { list-style-type: decimal; }
+    .assistant-prose li { margin-bottom: 0.35rem; line-height: 1.6; }
+    .assistant-prose strong { color: #F8F5FF; font-weight: 600; }
+    .assistant-prose blockquote {
+      border-left: 3px solid #8B5CF6;
+      background: rgba(139, 92, 246, 0.08);
+      padding: 0.6rem 0.95rem;
+      border-radius: 0.5rem;
+      margin: 0.75rem 0;
+      color: #DDD6FE;
+    }
+    .assistant-prose table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.85rem 0;
+      font-size: 0.82rem;
+    }
+    .assistant-prose th, .assistant-prose td {
+      border: 1px solid #35244D;
+      padding: 0.5rem 0.7rem;
+      text-align: left;
+    }
+    .assistant-prose th {
+      background: #120D21;
+      color: #DDD6FE;
+      font-weight: 600;
+    }
+    .assistant-prose code:not(pre code) {
+      font-family: 'JetBrains Mono', monospace;
+      background: #090611;
+      border: 1px solid #35244D;
+      padding: 0.14rem 0.4rem;
+      border-radius: 0.35rem;
+      font-size: 0.81rem;
+      color: #C4B5FD;
+    }
+    .code-wrapper {
+      background: #090611;
+      border: 1px solid #35244D;
+      border-radius: 0.85rem;
+      margin: 0.85rem 0;
+      overflow: hidden;
+    }
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.48rem 0.9rem;
+      background: #120D21;
+      border-bottom: 1px solid #35244D;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: #B8AACD;
+    }
+    .code-wrapper pre {
+      padding: 0.9rem 1rem;
+      overflow-x: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      line-height: 1.6;
+      color: #DDD6FE;
+      margin: 0;
+    }
+    .math-block {
+      background: rgba(9, 6, 17, 0.92);
+      border-left: 3px solid #DDD6FE;
+      padding: 0.75rem 1rem;
+      border-radius: 0.5rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.83rem;
+      color: #F8F5FF;
+      margin: 0.65rem 0;
+    }
+  </style>
+</head>
+<body class="quantum-grid min-h-screen flex flex-col selection:bg-[#8B5CF6]/35 selection:text-[#F8F5FF]">
+
+  <!-- Interactive Ambient Quantum Particle Canvas -->
+  <canvas id="quantum-ambient-canvas" class="ambient-orb pointer-events-none fixed inset-0 w-full h-full z-0 opacity-70"></canvas>
+
+  <!-- Ambient Top Quantum Purple Glow -->
+  <div class="ambient-orb aurora-orb pointer-events-none fixed inset-x-0 top-0 h-[460px] bg-gradient-to-b from-[#8B5CF6]/[0.13] via-[#A855F7]/[0.05] to-transparent z-0 transition-opacity"></div>
+  <div class="ambient-orb aurora-orb-alt pointer-events-none fixed -top-32 right-1/4 w-[480px] h-[480px] rounded-full bg-[#A855F7]/[0.08] blur-[120px] z-0"></div>
+  <div class="ambient-orb aurora-orb pointer-events-none fixed bottom-0 left-10 w-[380px] h-[380px] rounded-full bg-[#8B5CF6]/[0.06] blur-[120px] z-0"></div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW A: QUANTUM PURPLE LANDING EXPERIENCE (HOME)                      -->
+  <!-- ===================================================================== -->
+  <div id="homepage-shell" class="relative z-10 flex flex-col min-h-screen">
+
+    <!-- STICKY GLASSMORPHIC TOP NAVBAR -->
+    <header class="sticky top-0 z-40 glass-card border-b border-[#35244D]">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+        <!-- Geometric Quantum Purple NexaMind AI Emblem -->
+        <button onclick="returnToHomepage()" class="flex items-center gap-3 group text-left">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#8B5CF6] via-[#A855F7] to-[#C4B5FD] p-[1.5px] shadow-glow-purple">
+            <div class="w-full h-full bg-[#090611] rounded-[10.5px] flex items-center justify-center">
+              <svg class="w-5 h-5 group-hover:scale-105 transition-transform" viewBox="0 0 24 24" fill="none">
+                <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2" stroke="#8B5CF6" stroke-width="2"/>
+                <circle cx="12" cy="12" r="2.7" fill="#C4B5FD"/>
+                <line x1="12" y1="2" x2="12" y2="9.3" stroke="#A855F7" stroke-width="1.8"/>
+                <line x1="21" y1="17" x2="14.4" y2="13.4" stroke="#DDD6FE" stroke-width="1.8"/>
+                <line x1="3" y1="17" x2="9.6" y2="13.4" stroke="#8B5CF6" stroke-width="1.8"/>
+              </svg>
+            </div>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-base sm:text-lg font-bold tracking-tight text-[#F8F5FF]">NexaMind <span class="text-[#A855F7]">AI</span></span>
+              <span class="hidden xl:inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#19112B] border border-[#35244D] text-[#C4B5FD]">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#34D399]"></span>
+                Multi-Agent Suite
+              </span>
+            </div>
+          </div>
+        </button>
+
+        <!-- Global Navigation Links -->
+        <nav class="hidden lg:flex items-center gap-1 text-xs xl:text-[13px] font-medium">
+          <button onclick="returnToHomepage()" class="px-2.5 py-1.5 rounded-lg bg-[#211638] text-[#F8F5FF] border border-[#8B5CF6]/50 shadow-glow-purple">Home</button>
+          <button onclick="openDashboard('overview')" class="px-2.5 py-1.5 rounded-lg text-[#B8AACD] hover:text-[#F8F5FF] hover:bg-[#19112B] transition">Dashboard</button>
+          <button onclick="openDashboard('workspace')" class="px-2.5 py-1.5 rounded-lg text-[#B8AACD] hover:text-[#F8F5FF] hover:bg-[#19112B] transition">AI Workspace</button>
+          <button onclick="openDashboard('agents')" class="px-2.5 py-1.5 rounded-lg text-[#B8AACD] hover:text-[#F8F5FF] hover:bg-[#19112B] transition">AI Agents</button>
+          <button onclick="openDashboard('capabilities')" class="px-2.5 py-1.5 rounded-lg text-[#B8AACD] hover:text-[#F8F5FF] hover:bg-[#19112B] transition">Capabilities</button>
+          <button onclick="openDashboard('conversations')" class="px-2.5 py-1.5 rounded-lg text-[#B8AACD] hover:text-[#F8F5FF] hover:bg-[#19112B] transition">Conversations</button>
+          <button onclick="openDashboard('architecture')" class="px-2.5 py-1.5 rounded-lg text-[#B8AACD] hover:text-[#F8F5FF] hover:bg-[#19112B] transition">Architecture</button>
+          <button onclick="openDashboard('settings')" class="px-2.5 py-1.5 rounded-lg text-[#B8AACD] hover:text-[#F8F5FF] hover:bg-[#19112B] transition">Settings &amp; Security</button>
+          <button onclick="openDashboard('about')" class="px-2.5 py-1.5 rounded-lg text-[#B8AACD] hover:text-[#F8F5FF] hover:bg-[#19112B] transition">About</button>
+        </nav>
+
+        <!-- Launch Workspace CTA -->
+        <div class="flex items-center gap-2">
+          <button onclick="openDashboard('workspace')" class="btn-quantum px-4 py-2 rounded-xl text-[#F8F5FF] text-xs sm:text-sm font-semibold shadow-glow-purple flex items-center gap-1.5">
+            <span>Launch Workspace</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+
+          <button onclick="toggleMobileHomeMenu()" class="lg:hidden p-2 rounded-xl bg-[#19112B] border border-[#35244D] text-[#B8AACD] hover:text-[#F8F5FF]" aria-label="Toggle Menu">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Dropdown Navigation -->
+      <div id="mobile-home-menu" class="hidden lg:hidden bg-[#100B1D] border-b border-[#35244D] px-4 py-3 grid grid-cols-2 gap-2 text-xs font-medium">
+        <button onclick="toggleMobileHomeMenu(); returnToHomepage()" class="p-2 rounded-lg bg-[#211638] text-left text-[#F8F5FF]">Home</button>
+        <button onclick="toggleMobileHomeMenu(); openDashboard('overview')" class="p-2 rounded-lg hover:bg-[#19112B] text-left text-[#B8AACD]">Dashboard</button>
+        <button onclick="toggleMobileHomeMenu(); openDashboard('workspace')" class="p-2 rounded-lg hover:bg-[#19112B] text-left text-[#B8AACD]">AI Workspace</button>
+        <button onclick="toggleMobileHomeMenu(); openDashboard('agents')" class="p-2 rounded-lg hover:bg-[#19112B] text-left text-[#B8AACD]">AI Agents</button>
+        <button onclick="toggleMobileHomeMenu(); openDashboard('capabilities')" class="p-2 rounded-lg hover:bg-[#19112B] text-left text-[#B8AACD]">Capabilities</button>
+        <button onclick="toggleMobileHomeMenu(); openDashboard('conversations')" class="p-2 rounded-lg hover:bg-[#19112B] text-left text-[#B8AACD]">Conversations</button>
+        <button onclick="toggleMobileHomeMenu(); openDashboard('architecture')" class="p-2 rounded-lg hover:bg-[#19112B] text-left text-[#B8AACD]">Architecture</button>
+        <button onclick="toggleMobileHomeMenu(); openDashboard('settings')" class="p-2 rounded-lg hover:bg-[#19112B] text-left text-[#B8AACD]">Settings &amp; Security</button>
+        <button onclick="toggleMobileHomeMenu(); openDashboard('about')" class="p-2 rounded-lg hover:bg-[#19112B] text-left text-[#B8AACD] col-span-2">About NexaMind AI</button>
+      </div>
+    </header>
+
+    <!-- CINEMATIC QUANTUM PURPLE HERO SECTION -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-16 lg:pt-20 lg:pb-24">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        <!-- Left Hero Copy -->
+        <div class="lg:col-span-6 space-y-6">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#19112B] border border-[#35244D] text-xs font-medium text-[#C4B5FD]">
+              <span class="w-2 h-2 rounded-full bg-[#A855F7] animate-pulse"></span>
+              <span>One Intelligence. Multiple Possibilities.</span>
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#211638] border border-[#8B5CF6]/40 text-[11px] font-mono text-[#DDD6FE]">
+              <i data-lucide="network" class="w-3 h-3 text-[#C4B5FD]"></i>
+              <span>Multi-Agent Swarm Orchestrator</span>
+            </span>
+          </div>
+
+          <h1 class="text-4xl sm:text-5xl lg:text-[54px] font-extrabold tracking-tight leading-[1.09] text-[#F8F5FF]">
+            Intelligence <span class="animate-gradient-text bg-gradient-to-r from-[#8B5CF6] via-[#C4B5FD] to-[#A855F7] bg-clip-text text-transparent">Beyond Boundaries.</span>
+          </h1>
+
+          <p class="text-lg sm:text-xl font-medium text-[#F8F5FF]/95 leading-snug">
+            Meet NexaMind AI — your unified intelligent workspace powered by specialized AI assistants.
+          </p>
+
+          <p class="text-sm sm:text-base text-[#B8AACD] leading-relaxed max-w-2xl">
+            Research smarter, build faster, write better, and solve complex problems with five specialized AI assistants orchestrated inside a refined midnight-purple platform.
+          </p>
+
+          <!-- CTAs -->
+          <div class="flex flex-wrap items-center gap-3.5 pt-1">
+            <button onclick="openDashboard('workspace')" class="btn-quantum px-6 py-3.5 rounded-xl text-[#F8F5FF] font-semibold text-sm sm:text-base shadow-glow-purple flex items-center gap-2">
+              <span>Launch AI Workspace</span>
+              <i data-lucide="sparkles" class="w-4 h-4"></i>
+            </button>
+            <button onclick="openDashboard('overview')" class="px-6 py-3.5 rounded-xl bg-[#19112B] hover:bg-[#211638] border border-[#35244D] hover:border-[#8B5CF6]/60 text-[#F8F5FF] font-semibold text-sm sm:text-base transition-all flex items-center gap-2">
+              <span>Explore Dashboard</span>
+              <i data-lucide="layout-dashboard" class="w-4 h-4 text-[#C4B5FD]"></i>
+            </button>
+          </div>
+
+          <!-- Feature Highlights Strip -->
+          <div class="pt-4 grid grid-cols-3 gap-3 border-t border-[#35244D]/80 text-xs">
+            <div>
+              <div class="font-bold text-[#F8F5FF] flex items-center gap-1.5">
+                <i data-lucide="cpu" class="w-3.5 h-3.5 text-[#8B5CF6]"></i>
+                <span>5 Specialists</span>
+              </div>
+              <p class="text-[#827493] text-[11px] mt-0.5">Domain-tuned personas</p>
+            </div>
+            <div>
+              <div class="font-bold text-[#F8F5FF] flex items-center gap-1.5">
+                <i data-lucide="git-branch" class="w-3.5 h-3.5 text-[#A855F7]"></i>
+                <span>Smart Routing</span>
+              </div>
+              <p class="text-[#827493] text-[11px] mt-0.5">Auto or manual override</p>
+            </div>
+            <div>
+              <div class="font-bold text-[#F8F5FF] flex items-center gap-1.5">
+                <i data-lucide="shield-check" class="w-3.5 h-3.5 text-[#C4B5FD]"></i>
+                <span>Quantum UI</span>
+              </div>
+              <p class="text-[#827493] text-[11px] mt-0.5">Midnight Purple SaaS</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Animated 5-Node Quantum Neural Hub Visualization -->
+        <div class="lg:col-span-6">
+          <div class="glass-elevated rounded-3xl p-5 sm:p-6 shadow-soft-purple relative overflow-hidden">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#A855F7]"></span>
+                <span class="text-xs font-mono uppercase tracking-wider text-[#B8AACD]">Quantum Neural Hub</span>
+              </div>
+              <span id="hero-active-node-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-[#8B5CF6]/20 text-[#DDD6FE] border border-[#8B5CF6]/40">
+                5 Agents Synchronized
+              </span>
+            </div>
+
+            <!-- Interactive SVG Neural Hub with Floating Badges -->
+            <div class="bg-[#090611]/95 rounded-2xl border border-[#35244D] p-3 relative">
+              <svg viewBox="0 0 560 330" class="w-full h-auto select-none">
+                <defs>
+                  <radialGradient id="quantumCoreHalo" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#8B5CF6" stop-opacity="0.38"/>
+                    <stop offset="60%" stop-color="#A855F7" stop-opacity="0.14"/>
+                    <stop offset="100%" stop-color="#090611" stop-opacity="0"/>
+                  </radialGradient>
+                </defs>
+
+                <!-- Ambient Core Halo & Orbit Ring -->
+                <circle cx="280" cy="165" r="126" fill="url(#quantumCoreHalo)" class="core-pulse-ring"/>
+                <circle cx="280" cy="165" r="96" fill="none" stroke="#8B5CF6" stroke-opacity="0.35" stroke-dasharray="5 5" class="orbit-ring"/>
+                <circle cx="280" cy="165" r="118" fill="none" stroke="#C4B5FD" stroke-opacity="0.18" stroke-dasharray="2 10" class="orbit-ring" style="animation-direction: reverse; animation-duration: 52s;"/>
+                <!-- Animated Spokes to 5 Specialist Agents -->
+                <line x1="280" y1="165" x2="104" y2="56" stroke="#C4B5FD" stroke-width="1.6" stroke-opacity="0.35"/>
+                <line x1="280" y1="165" x2="104" y2="56" stroke="#C4B5FD" stroke-width="2.2" stroke-linecap="round" class="neural-pulse-line"/>
+
+                <line x1="280" y1="165" x2="456" y2="56" stroke="#A855F7" stroke-width="1.6" stroke-opacity="0.35"/>
+                <line x1="280" y1="165" x2="456" y2="56" stroke="#A855F7" stroke-width="2.2" stroke-linecap="round" class="neural-pulse-line" style="animation-delay:0.35s"/>
+
+                <line x1="280" y1="165" x2="96" y2="240" stroke="#8B5CF6" stroke-width="1.6" stroke-opacity="0.35"/>
+                <line x1="280" y1="165" x2="96" y2="240" stroke="#8B5CF6" stroke-width="2.2" stroke-linecap="round" class="neural-pulse-line" style="animation-delay:0.7s"/>
+
+                <line x1="280" y1="165" x2="464" y2="240" stroke="#DDD6FE" stroke-width="1.6" stroke-opacity="0.35"/>
+                <line x1="280" y1="165" x2="464" y2="240" stroke="#DDD6FE" stroke-width="2.2" stroke-linecap="round" class="neural-pulse-line" style="animation-delay:1.05s"/>
+
+                <line x1="280" y1="165" x2="280" y2="288" stroke="#E879F9" stroke-width="1.6" stroke-opacity="0.35"/>
+                <line x1="280" y1="165" x2="280" y2="288" stroke="#E879F9" stroke-width="2.2" stroke-linecap="round" class="neural-pulse-line" style="animation-delay:1.4s"/>
+
+                <!-- Floating Indicator 1: Research Agent (#C4B5FD) -->
+                <g class="cursor-pointer float-slow" onclick="highlightHeroNode('Research Agent', '#C4B5FD')">
+                  <rect x="24" y="26" width="160" height="54" rx="13" fill="#19112B" stroke="#C4B5FD" stroke-width="1.5"/>
+                  <circle cx="44" cy="53" r="5" fill="#C4B5FD"/>
+                  <text x="58" y="50" fill="#F8F5FF" font-size="11.5" font-weight="700">Research Agent</text>
+                  <text x="58" y="65" fill="#B8AACD" font-size="9.5" font-family="JetBrains Mono">Amethyst • Synthesis</text>
+                </g>
+
+                <!-- Floating Indicator 2: Coding Agent (#A855F7) -->
+                <g class="cursor-pointer float-slow-delay" onclick="highlightHeroNode('Coding Agent', '#A855F7')">
+                  <rect x="376" y="26" width="160" height="54" rx="13" fill="#19112B" stroke="#A855F7" stroke-width="1.5"/>
+                  <circle cx="396" cy="53" r="5" fill="#A855F7"/>
+                  <text x="410" y="50" fill="#F8F5FF" font-size="11.5" font-weight="700">Coding Agent</text>
+                  <text x="410" y="65" fill="#B8AACD" font-size="9.5" font-family="JetBrains Mono">Violet • Python &amp; Dev</text>
+                </g>
+
+                <!-- Floating Indicator 3: Writing Agent (#8B5CF6) -->
+                <g class="cursor-pointer float-slow-delay" onclick="highlightHeroNode('Writing Agent', '#8B5CF6')">
+                  <rect x="18" y="212" width="156" height="54" rx="13" fill="#19112B" stroke="#8B5CF6" stroke-width="1.5"/>
+                  <circle cx="38" cy="239" r="5" fill="#8B5CF6"/>
+                  <text x="52" y="236" fill="#F8F5FF" font-size="11.5" font-weight="700">Writing Agent</text>
+                  <text x="52" y="251" fill="#B8AACD" font-size="9.5" font-family="JetBrains Mono">Royal • Reports &amp; Docs</text>
+                </g>
+
+                <!-- Floating Indicator 4: Mathematics Agent (#DDD6FE) -->
+                <g class="cursor-pointer float-slow" onclick="highlightHeroNode('Mathematics Agent', '#DDD6FE')">
+                  <rect x="386" y="212" width="156" height="54" rx="13" fill="#19112B" stroke="#DDD6FE" stroke-width="1.5"/>
+                  <circle cx="406" cy="239" r="5" fill="#DDD6FE"/>
+                  <text x="420" y="236" fill="#F8F5FF" font-size="11.5" font-weight="700">Math Agent</text>
+                  <text x="420" y="251" fill="#B8AACD" font-size="9.5" font-family="JetBrains Mono">Lavender • Proofs</text>
+                </g>
+
+                <!-- Floating Indicator 5: General Assistant (#E879F9) -->
+                <g class="cursor-pointer" onclick="highlightHeroNode('General Assistant', '#E879F9')">
+                  <rect x="194" y="264" width="172" height="50" rx="13" fill="#19112B" stroke="#E879F9" stroke-width="1.5"/>
+                  <circle cx="214" cy="289" r="5" fill="#E879F9"/>
+                  <text x="228" y="286" fill="#F8F5FF" font-size="11.5" font-weight="700">General Assistant</text>
+                  <text x="228" y="301" fill="#B8AACD" font-size="9.5" font-family="JetBrains Mono">Orchid • Productivity</text>
+                </g>
+
+                <!-- Central NexaMind Router Core -->
+                <g>
+                  <rect x="203" y="128" width="154" height="74" rx="18" fill="#120D21" stroke="#8B5CF6" stroke-width="2"/>
+                  <text x="280" y="159" text-anchor="middle" fill="#F8F5FF" font-size="13.5" font-weight="800">NexaMind Core</text>
+                  <text x="280" y="177" text-anchor="middle" fill="#C4B5FD" font-size="10" font-family="JetBrains Mono">Quantum Router</text>
+                </g>
+              </svg>
+            </div>
+
+            <div class="mt-3 flex items-center justify-between text-xs text-[#B8AACD]">
+              <span>Click any specialist node to inspect its focus</span>
+              <button onclick="openDashboard('workspace')" class="text-[#C4B5FD] hover:text-[#DDD6FE] font-semibold transition-colors flex items-center gap-1">
+                <span>Start Chatting</span>
+                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE 6-STAGE ROUTING ENGINE SANDBOX -->
+    <section id="home-routing" class="bg-[#100B1D]/90 border-y border-[#35244D] py-16 lg:py-20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+          <div class="space-y-2">
+            <span class="heading-eyebrow-rule text-xs font-mono uppercase tracking-wider text-[#C4B5FD]">Intelligent Routing Engine</span>
+            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-[#F8F5FF]">Interactive Specialist Routing Lab</h2>
+            <div class="heading-accent-line"></div>
+            <p class="text-sm sm:text-base text-[#B8AACD] pt-1 max-w-2xl">
+              Test Automatic Routing vs. Manual Override across any domain prompt. Watch the 6-stage pipeline classify intent and preview live specialist output.
+            </p>
+          </div>
+
+          <!-- Home Routing Sandbox Mode Switch -->
+          <div class="flex items-center gap-2 bg-[#090611] p-1.5 rounded-xl border border-[#35244D] self-start md:self-auto">
+            <button id="home-sandbox-auto-btn" onclick="setHomeSandboxMode('auto')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#8B5CF6] text-[#F8F5FF] transition">
+              Automatic Routing
+            </button>
+            <button id="home-sandbox-manual-btn" onclick="setHomeSandboxMode('manual')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-[#B8AACD] hover:text-[#F8F5FF] transition">
+              Manual Override
+            </button>
+            <select id="home-sandbox-manual-select" onchange="runHomeRoutingDemo(document.getElementById('home-routing-input').value)" class="hidden px-2.5 py-1.5 rounded-lg bg-[#19112B] border border-[#35244D] text-xs text-[#F8F5FF] outline-none">
+              <option value="research">Research Agent</option>
+              <option value="coding">Coding Agent</option>
+              <option value="writing">Writing Agent</option>
+              <option value="math">Mathematics Agent</option>
+              <option value="general">General Assistant</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="glass-elevated rounded-3xl p-5 sm:p-8 shadow-soft-purple space-y-6">
+          <!-- 5 Preset Domain Prompts -->
+          <div class="flex flex-wrap gap-2">
+            <button onclick="runHomeRoutingDemo('Write Python code for an async retry decorator')" class="px-3 py-1.5 rounded-xl bg-[#19112B] hover:border-[#A855F7] border border-[#35244D] text-xs text-[#F8F5FF] transition">
+              "Write Python code" → <span class="text-[#A855F7] font-semibold">Coding Agent</span>
+            </button>
+            <button onclick="runHomeRoutingDemo('Explain machine learning research on attention mechanisms')" class="px-3 py-1.5 rounded-xl bg-[#19112B] hover:border-[#C4B5FD] border border-[#35244D] text-xs text-[#F8F5FF] transition">
+              "Explain machine learning research" → <span class="text-[#C4B5FD] font-semibold">Research Agent</span>
+            </button>
+            <button onclick="runHomeRoutingDemo('Draft a professional email for an enterprise product launch')" class="px-3 py-1.5 rounded-xl bg-[#19112B] hover:border-[#8B5CF6] border border-[#35244D] text-xs text-[#F8F5FF] transition">
+              "Draft a professional email" → <span class="text-[#8B5CF6] font-semibold">Writing Agent</span>
+            </button>
+            <button onclick="runHomeRoutingDemo('Solve this equation: 3x^2 - 11x - 4 = 0')" class="px-3 py-1.5 rounded-xl bg-[#19112B] hover:border-[#DDD6FE] border border-[#35244D] text-xs text-[#F8F5FF] transition">
+              "Solve this equation" → <span class="text-[#DDD6FE] font-semibold">Mathematics Agent</span>
+            </button>
+            <button onclick="runHomeRoutingDemo('Explain a general topic: how to structure a productive week')" class="px-3 py-1.5 rounded-xl bg-[#19112B] hover:border-[#E879F9] border border-[#35244D] text-xs text-[#F8F5FF] transition">
+              "Explain a general topic" → <span class="text-[#E879F9] font-semibold">General Assistant</span>
+            </button>
+          </div>
+
+          <!-- Interactive Query Input -->
+          <div class="flex flex-col sm:flex-row gap-3">
+            <input id="home-routing-input" type="text" value="Write Python code for an async retry decorator" placeholder="Enter any query to test specialist intent analysis..." class="flex-1 px-4 py-3 rounded-xl bg-[#090611] border border-[#35244D] focus:border-[#A855F7] outline-none text-sm text-[#F8F5FF]" />
+            <button onclick="runHomeRoutingDemo(document.getElementById('home-routing-input').value)" class="btn-quantum px-5 py-3 rounded-xl text-[#F8F5FF] font-semibold text-sm shrink-0 flex items-center justify-center gap-2">
+              <i data-lucide="play" class="w-4 h-4"></i>
+              <span>Run Routing Engine</span>
+            </button>
+          </div>
+
+          <!-- 6-Stage Pipeline Visualization -->
+          <div id="home-routing-steps" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+            <!-- Populated dynamically -->
+          </div>
+
+          <!-- Detected Intent, Confidence, Rationale & Live Preview Response -->
+          <div id="home-routing-result" class="p-5 rounded-2xl bg-[#090611] border border-[#35244D] grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 SPECIALIST AGENT PREVIEW STRIP -->
+    <section id="home-agents" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+        <div class="space-y-2">
+          <span class="heading-eyebrow-rule text-xs font-mono uppercase tracking-wider text-[#A855F7]">Specialized Assistants</span>
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-[#F8F5FF]">Five Purpose-Built AI Specialists</h2>
+          <div class="heading-accent-line"></div>
+          <p class="text-sm sm:text-base text-[#B8AACD] pt-1 max-w-2xl">
+            Every specialist features a distinct purple-toned visual identity, tailored instructions, and curated starter prompts inside one unified workspace.
+          </p>
+        </div>
+        <button onclick="openDashboard('agents')" class="self-start md:self-auto px-4 py-2.5 rounded-xl bg-[#19112B] hover:bg-[#211638] border border-[#35244D] text-sm font-semibold text-[#F8F5FF] transition flex items-center gap-2">
+          <span>Open Agent Directory</span>
+          <i data-lucide="arrow-right" class="w-4 h-4 text-[#C4B5FD]"></i>
+        </button>
+      </div>
+
+      <div id="home-agents-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+    <!-- ARCHITECTURE & MODULE PREVIEW -->
+    <section class="bg-[#100B1D]/90 border-y border-[#35244D] py-16 lg:py-20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div class="space-y-2">
+            <span class="heading-eyebrow-rule text-xs font-mono uppercase tracking-wider text-[#C4B5FD]">Unified Product Architecture</span>
+            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-[#F8F5FF]">Built Like an Exclusive AI SaaS Platform</h2>
+            <div class="heading-accent-line"></div>
+            <p class="text-sm sm:text-base text-[#B8AACD] pt-1 max-w-2xl">
+              Explore the complete multi-agent dashboard, interactive chat workspace, 7-stage visual architecture, and enterprise security governance.
+            </p>
+          </div>
+          <button onclick="openDashboard('workspace')" class="btn-quantum self-start md:self-auto px-5 py-2.5 rounded-xl text-[#F8F5FF] text-sm font-semibold">
+            Launch AI Workspace →
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <button onclick="openDashboard('workspace')" class="glass-card rounded-2xl p-5 card-hover text-left space-y-2.5">
+            <div class="p-2.5 rounded-xl bg-[#A855F7]/15 text-[#A855F7] w-fit">
+              <i data-lucide="message-square-code" class="w-5 h-5"></i>
+            </div>
+            <h3 class="text-base font-bold text-[#F8F5FF]">AI Chat Workspace</h3>
+            <p class="text-xs text-[#B8AACD] leading-relaxed">Dark purple conversational UI, formatted code blocks, copy buttons, auto/manual routing, and error simulation.</p>
+          </button>
+
+          <button onclick="openDashboard('capabilities')" class="glass-card rounded-2xl p-5 card-hover text-left space-y-2.5">
+            <div class="p-2.5 rounded-xl bg-[#8B5CF6]/15 text-[#8B5CF6] w-fit">
+              <i data-lucide="layers" class="w-5 h-5"></i>
+            </div>
+            <h3 class="text-base font-bold text-[#F8F5FF]">10 AI Capabilities</h3>
+            <p class="text-xs text-[#B8AACD] leading-relaxed">Transparent separation between interactive frontend capabilities and backend-dependent features.</p>
+          </button>
+
+          <button onclick="openDashboard('architecture')" class="glass-card rounded-2xl p-5 card-hover text-left space-y-2.5">
+            <div class="p-2.5 rounded-xl bg-[#C4B5FD]/15 text-[#C4B5FD] w-fit">
+              <i data-lucide="network" class="w-5 h-5"></i>
+            </div>
+            <h3 class="text-base font-bold text-[#F8F5FF]">Visual Architecture</h3>
+            <p class="text-xs text-[#B8AACD] leading-relaxed">Interactive 7-node pipeline visualization and 8-technology ecosystem showcase.</p>
+          </button>
+
+          <button onclick="openDashboard('settings')" class="glass-card rounded-2xl p-5 card-hover text-left space-y-2.5">
+            <div class="p-2.5 rounded-xl bg-[#34D399]/15 text-[#34D399] w-fit">
+              <i data-lucide="shield" class="w-5 h-5"></i>
+            </div>
+            <h3 class="text-base font-bold text-[#F8F5FF]">Security &amp; Governance</h3>
+            <p class="text-xs text-[#B8AACD] leading-relaxed">Zero frontend API secrets, server-side key isolation, input validation, and responsible AI controls.</p>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUANTUM PURPLE FOOTER -->
+    <footer class="mt-auto bg-[#120D21] border-t border-[#35244D] py-12">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 pb-8 border-b border-[#35244D]">
+          <div class="space-y-3">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-[#8B5CF6] to-[#A855F7] flex items-center justify-center text-[#F8F5FF] font-bold text-sm">N</div>
+              <span class="text-base font-bold text-[#F8F5FF]">NexaMind AI</span>
+            </div>
+            <p class="text-xs text-[#B8AACD] leading-relaxed">
+              One Intelligence. Multiple Possibilities. A unified multi-agent SaaS workspace connecting five domain-specialized AI assistants.
+            </p>
+          </div>
+
+          <div>
+            <h4 class="text-xs font-mono uppercase tracking-wider text-[#DDD6FE] font-semibold mb-3">Platform</h4>
+            <ul class="space-y-2 text-xs text-[#B8AACD]">
+              <li><button onclick="openDashboard('overview')" class="hover:text-[#C4B5FD] transition">Application Dashboard</button></li>
+              <li><button onclick="openDashboard('workspace')" class="hover:text-[#C4B5FD] transition">AI Chat Workspace</button></li>
+              <li><button onclick="openDashboard('agents')" class="hover:text-[#C4B5FD] transition">Specialist Agents</button></li>
+              <li><button onclick="openDashboard('conversations')" class="hover:text-[#C4B5FD] transition">Conversation Manager</button></li>
+            </ul>
+          </div>
+
+          <div>
+            <h4 class="text-xs font-mono uppercase tracking-wider text-[#DDD6FE] font-semibold mb-3">Specialists</h4>
+            <ul class="space-y-2 text-xs text-[#B8AACD]">
+              <li><button onclick="launchAgentChat('research')" class="hover:text-[#C4B5FD] transition">Research Agent</button></li>
+              <li><button onclick="launchAgentChat('coding')" class="hover:text-[#A855F7] transition">Coding Agent</button></li>
+              <li><button onclick="launchAgentChat('writing')" class="hover:text-[#8B5CF6] transition">Writing Agent</button></li>
+              <li><button onclick="launchAgentChat('math')" class="hover:text-[#DDD6FE] transition">Mathematics Agent</button></li>
+              <li><button onclick="launchAgentChat('general')" class="hover:text-[#E879F9] transition">General Assistant</button></li>
+            </ul>
+          </div>
+
+          <div>
+            <h4 class="text-xs font-mono uppercase tracking-wider text-[#DDD6FE] font-semibold mb-3">Architecture &amp; Trust</h4>
+            <ul class="space-y-2 text-xs text-[#B8AACD]">
+              <li><button onclick="openDashboard('architecture')" class="hover:text-[#F8F5FF] transition">System Architecture &amp; Tech Stack</button></li>
+              <li><button onclick="openDashboard('capabilities')" class="hover:text-[#F8F5FF] transition">Capabilities Matrix</button></li>
+              <li><button onclick="openDashboard('settings')" class="hover:text-[#F8F5FF] transition">Settings &amp; Security</button></li>
+              <li><button onclick="openDashboard('about')" class="hover:text-[#F8F5FF] transition">About NexaMind AI</button></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#827493]">
+          <p>© 2026 NexaMind AI – Multi-Agent Intelligent Assistant. All rights reserved.</p>
+          <p class="font-mono text-[11px] text-[#B8AACD]">Quantum Purple Design System • Multi-Agent SaaS Platform</p>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+
+  <!-- ===================================================================== -->
+  <!-- VIEW B: QUANTUM PURPLE DASHBOARD SHELL (SIDEBAR #120D21 + MAIN)       -->
+  <!-- ===================================================================== -->
+  <div id="dashboard-shell" class="hidden relative z-10 min-h-screen flex bg-[#090611]">
+
+    <!-- Mobile Drawer Backdrop -->
+    <div id="sidebar-backdrop" onclick="toggleDashboardSidebar(false)" class="fixed inset-0 bg-[#090611]/80 backdrop-blur-xs z-40 hidden lg:hidden"></div>
+
+    <!-- LEFT SIDEBAR (#120D21) -->
+    <aside id="dashboard-sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-64 bg-[#120D21] border-r border-[#35244D] flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 shrink-0">
+      <!-- Brand Header -->
+      <div class="h-16 px-4 border-b border-[#35244D] flex items-center justify-between">
+        <button onclick="returnToHomepage()" class="flex items-center gap-2.5 text-left group">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-[#8B5CF6] via-[#A855F7] to-[#C4B5FD] p-[1.5px] shadow-glow-purple">
+            <div class="w-full h-full bg-[#090611] rounded-[6.5px] flex items-center justify-center">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none">
+                <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2" stroke="#8B5CF6" stroke-width="2"/>
+                <circle cx="12" cy="12" r="2.5" fill="#C4B5FD"/>
+              </svg>
+            </div>
+          </div>
+          <div>
+            <div class="text-sm font-bold text-[#F8F5FF] group-hover:text-[#C4B5FD] transition-colors">NexaMind AI</div>
+            <div class="text-[10px] font-mono text-[#827493]">← Back to Landing</div>
+          </div>
+        </button>
+
+        <button onclick="toggleDashboardSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-[#B8AACD] hover:text-[#F8F5FF]">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- New Conversation CTA -->
+      <div class="p-3">
+        <button onclick="startNewConversation()" class="btn-quantum w-full py-2.5 px-3 rounded-xl text-[#F8F5FF] text-xs font-semibold shadow-glow-purple flex items-center justify-center gap-2">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>New Conversation</span>
+        </button>
+      </div>
+
+      <!-- Navigation List -->
+      <nav id="dashboard-nav-list" class="flex-1 px-3 py-1 space-y-1 overflow-y-auto text-sm">
+        <!-- Populated dynamically -->
+      </nav>
+
+      <!-- Active Routing Mode Pill & Live Engine Card -->
+      <div class="p-3 m-3 rounded-xl bg-[#19112B] border border-[#35244D] text-[11px] space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="font-semibold text-[#F8F5FF] flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-[#34D399] animate-pulse"></span>
+            <span id="sidebar-routing-pill">Auto-Route Active</span>
+          </span>
+          <button onclick="switchDashboardTab('settings')" class="text-[#C4B5FD] hover:underline font-mono text-[10px]">Tune</button>
+        </div>
+        <p class="text-[#B8AACD] leading-snug">
+          Neural Router &amp; Gemini 3 Flash context memory active across all 5 specialists.
+        </p>
+      </div>
+    </aside>
+
+    <!-- MAIN APPLICATION VIEWPORT -->
+    <div class="flex-1 flex flex-col min-w-0 bg-gradient-to-b from-[#100B1D]/55 to-[#090611]">
+
+      <!-- Top Application Header -->
+      <header class="sticky top-0 z-30 h-16 bg-[#100B1D]/90 backdrop-blur-md border-b border-[#35244D] px-4 sm:px-6 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <button onclick="toggleDashboardSidebar(true)" class="lg:hidden p-2 rounded-xl bg-[#19112B] border border-[#35244D] text-[#F8F5FF]" aria-label="Open Navigation">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <div class="truncate">
+            <h1 id="topbar-heading" class="text-base sm:text-lg font-bold text-[#F8F5FF] truncate">Welcome to Your Intelligent Workspace</h1>
+            <p id="topbar-subtitle" class="text-xs text-[#B8AACD] hidden sm:block">Overview • Quantum Purple Multi-Agent Command Center</p>
+          </div>
+        </div>
+
+        <!-- Model Indicator & Back to Landing -->
+        <div class="flex items-center gap-2.5 shrink-0">
+          <button onclick="switchDashboardTab('settings')" class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#19112B] hover:border-[#8B5CF6] border border-[#35244D] text-xs transition">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#34D399]"></span>
+            <span id="topbar-model-pill" class="font-mono text-[11px] text-[#DDD6FE]">Gemini 3 Flash</span>
+          </button>
+          <button onclick="returnToHomepage()" class="px-3 py-1.5 rounded-xl bg-[#19112B] hover:bg-[#211638] border border-[#35244D] text-xs font-medium text-[#C4B5FD] hover:text-[#F8F5FF] transition">
+            Back to Landing
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Section Container -->
+      <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+
+        <!-- =============================================================== -->
+        <!-- VIEW 1: DASHBOARD OVERVIEW                                      -->
+        <!-- =============================================================== -->
+        <section id="sec-overview" class="dashboard-section space-y-6">
+
+          <!-- Instant Command Prompt Bar on Dashboard -->
+          <div class="glass-elevated rounded-2xl p-5 sm:p-6 shadow-soft-purple border border-[#8B5CF6]/40">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-3">
+              <div>
+                <h2 class="text-base sm:text-lg font-bold text-[#F8F5FF] flex items-center gap-2">
+                  <i data-lucide="sparkles" class="w-4 h-4 text-[#C4B5FD]"></i>
+                  <span>Multi-Agent Command Orchestrator</span>
+                </h2>
+                <p class="text-xs text-[#B8AACD]">Ask a single-domain question or a complex cross-functional task — NexaMind dynamically coordinates multiple specialists in real time.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 self-start md:self-auto">
+                <button type="button" onclick="launchSwarmPreset('Research modern transformer KV-cache compression, calculate memory savings for a 70B model, and write a clean Python benchmark script')" class="text-[11px] font-mono px-2.5 py-1 rounded-full bg-[#8B5CF6]/20 hover:bg-[#8B5CF6]/35 border border-[#8B5CF6]/50 text-[#DDD6FE] transition flex items-center gap-1">
+                  <i data-lucide="layers" class="w-3 h-3 text-[#C4B5FD]"></i>
+                  <span>Run 3-Agent Swarm Demo</span>
+                </button>
+              </div>
+            </div>
+            <form onsubmit="handleDashboardQuickAsk(event)" class="flex flex-col sm:flex-row gap-3">
+              <input id="dashboard-quick-input" type="text" placeholder="e.g., Research RAG architectures, model latency math, and write a Python async retriever..." class="flex-1 px-4 py-3 rounded-xl bg-[#090611] border border-[#35244D] focus:border-[#A855F7] outline-none text-sm text-[#F8F5FF] placeholder-[#827493]" />
+              <button type="submit" class="btn-quantum px-6 py-3 rounded-xl text-[#F8F5FF] font-semibold text-sm shrink-0 flex items-center justify-center gap-2">
+                <span>Orchestrate</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+            </form>
+          </div>
+
+          <!-- 4 Real Session Metric Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="glass-card rounded-2xl p-5 card-hover">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-mono uppercase text-[#B8AACD]">Specialist Agents</span>
+                <span class="p-2 rounded-lg bg-[#8B5CF6]/20 text-[#C4B5FD]"><i data-lucide="users" class="w-4 h-4"></i></span>
+              </div>
+              <div class="text-2xl font-extrabold text-[#F8F5FF]">5 Online</div>
+              <p class="text-xs text-[#C4B5FD] mt-1 font-mono">Research • Code • Write • Math • Gen</p>
+            </div>
+
+            <div class="glass-card rounded-2xl p-5 card-hover">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-mono uppercase text-[#B8AACD]">Neural Router</span>
+                <span class="p-2 rounded-lg bg-[#34D399]/15 text-[#34D399]"><i data-lucide="git-branch" class="w-4 h-4"></i></span>
+              </div>
+              <div id="metric-routing-mode" class="text-2xl font-extrabold text-[#F8F5FF]">Auto-Route</div>
+              <p class="text-xs text-[#34D399] mt-1 font-mono">● Intent Classification Active</p>
+            </div>
+
+            <div class="glass-card rounded-2xl p-5 card-hover">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-mono uppercase text-[#B8AACD]">Conversations</span>
+                <span class="p-2 rounded-lg bg-[#DDD6FE]/15 text-[#DDD6FE]"><i data-lucide="message-square" class="w-4 h-4"></i></span>
+              </div>
+              <div id="metric-total-convos" class="text-2xl font-extrabold text-[#F8F5FF]">5 Threads</div>
+              <p id="metric-active-convo-title" class="text-xs text-[#B8AACD] mt-1 truncate">Python Binary Search &amp; Complexity</p>
+            </div>
+
+            <div class="glass-card rounded-2xl p-5 card-hover">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-mono uppercase text-[#B8AACD]">Active Engine</span>
+                <span class="p-2 rounded-lg bg-[#A855F7]/20 text-[#A855F7]"><i data-lucide="cpu" class="w-4 h-4"></i></span>
+              </div>
+              <div id="metric-selected-model" class="text-xl font-extrabold text-[#F8F5FF] truncate">Gemini 3 Flash</div>
+              <p class="text-xs text-[#C4B5FD] mt-1 font-mono">Multi-Turn Context Memory</p>
+            </div>
+          </div>
+
+          <!-- Quick Actions & Neural Engine Status Row -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Quick Action Buttons (7 cols) -->
+            <div class="lg:col-span-7 glass-elevated rounded-2xl p-5 space-y-3.5">
+              <div class="flex items-center justify-between">
+                <h2 class="text-sm font-bold text-[#F8F5FF] flex items-center gap-2">
+                  <i data-lucide="zap" class="w-4 h-4 text-[#C4B5FD]"></i>
+                  <span>Quick Actions</span>
+                </h2>
+                <span class="text-[11px] font-mono text-[#827493]">1-Click Specialist Launch</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button onclick="startNewConversation('auto')" class="p-3.5 rounded-xl bg-[#090611] hover:border-[#8B5CF6] border border-[#35244D] text-left transition flex items-start gap-3">
+                  <div class="p-2 rounded-lg bg-[#8B5CF6]/20 text-[#C4B5FD] shrink-0"><i data-lucide="sparkles" class="w-4 h-4"></i></div>
+                  <div>
+                    <div class="text-xs font-bold text-[#F8F5FF]">Start Auto-Routed Chat</div>
+                    <div class="text-[11px] text-[#B8AACD] mt-0.5">Automatic intent classification</div>
+                  </div>
+                </button>
+                <button onclick="launchAgentChat('coding', 'Write a clean, production-ready Python binary search function with type hints and edge case handling')" class="p-3.5 rounded-xl bg-[#090611] hover:border-[#A855F7] border border-[#35244D] text-left transition flex items-start gap-3">
+                  <div class="p-2 rounded-lg bg-[#A855F7]/20 text-[#A855F7] shrink-0"><i data-lucide="code-2" class="w-4 h-4"></i></div>
+                  <div>
+                    <div class="text-xs font-bold text-[#F8F5FF]">Python Code Assistant</div>
+                    <div class="text-[11px] text-[#B8AACD] mt-0.5">Launch Coding Agent directly</div>
+                  </div>
+                </button>
+                <button onclick="launchAgentChat('research', 'Provide a structured research briefing on transformer attention mechanisms and modern LLM scaling')" class="p-3.5 rounded-xl bg-[#090611] hover:border-[#C4B5FD] border border-[#35244D] text-left transition flex items-start gap-3">
+                  <div class="p-2 rounded-lg bg-[#C4B5FD]/20 text-[#C4B5FD] shrink-0"><i data-lucide="book-open" class="w-4 h-4"></i></div>
+                  <div>
+                    <div class="text-xs font-bold text-[#F8F5FF]">Academic Research Briefing</div>
+                    <div class="text-[11px] text-[#B8AACD] mt-0.5">Launch Research Agent</div>
+                  </div>
+                </button>
+                <button onclick="launchAgentChat('math', 'Solve the quadratic equation 2x^2 - 7x + 3 = 0 step by step and verify the roots')" class="p-3.5 rounded-xl bg-[#090611] hover:border-[#DDD6FE] border border-[#35244D] text-left transition flex items-start gap-3">
+                  <div class="p-2 rounded-lg bg-[#DDD6FE]/20 text-[#DDD6FE] shrink-0"><i data-lucide="calculator" class="w-4 h-4"></i></div>
+                  <div>
+                    <div class="text-xs font-bold text-[#F8F5FF]">Step-by-Step Math Solver</div>
+                    <div class="text-[11px] text-[#B8AACD] mt-0.5">Launch Mathematics Agent</div>
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            <!-- Live Neural Engine Status Indicators (5 cols) -->
+            <div class="lg:col-span-5 glass-card rounded-2xl p-5 flex flex-col justify-between space-y-3">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <h2 class="text-sm font-bold text-[#F8F5FF] flex items-center gap-2">
+                    <i data-lucide="activity" class="w-4 h-4 text-[#34D399]"></i>
+                    <span>Neural Engine Status</span>
+                  </h2>
+                  <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-[#34D399]/15 text-[#34D399]">Operational</span>
+                </div>
+                <div class="space-y-2.5 text-xs">
+                  <div class="flex items-center justify-between p-2.5 rounded-lg bg-[#090611] border border-[#35244D]">
+                    <span class="text-[#B8AACD]">Neural Intent Router</span>
+                    <span class="font-mono text-[#34D399] font-semibold">● Online</span>
+                  </div>
+                  <div class="flex items-center justify-between p-2.5 rounded-lg bg-[#090611] border border-[#35244D]">
+                    <span class="text-[#B8AACD]">Gemini 3 Flash Inference</span>
+                    <span class="font-mono text-[#34D399] font-semibold">● Ready</span>
+                  </div>
+                  <div class="flex items-center justify-between p-2.5 rounded-lg bg-[#090611] border border-[#35244D]">
+                    <span class="text-[#B8AACD]">Multi-Turn Context Memory</span>
+                    <span class="font-mono text-[#C4B5FD] font-semibold">● Synchronized</span>
+                  </div>
+                </div>
+              </div>
+              <p class="text-[11px] text-[#827493]">
+                Seamless multi-turn context retention with dynamic specialist switching.
+              </p>
+            </div>
+          </div>
+
+          <!-- 5 Specialist Agent Launch Cards -->
+          <div>
+            <div class="flex items-center gap-3 mb-3.5">
+              <h2 class="text-base font-bold text-[#F8F5FF] shrink-0">Specialist AI Agents</h2>
+              <div class="heading-divider-line"></div>
+              <button onclick="switchDashboardTab('agents')" class="text-xs text-[#C4B5FD] hover:underline font-semibold shrink-0">View All Profiles →</button>
+            </div>
+            <div id="overview-agents-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <!-- Recent Conversations & Activity Overview -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Recent Conversations (7 cols) -->
+            <div class="lg:col-span-7 glass-card rounded-2xl p-5">
+              <div class="flex items-center justify-between mb-3">
+                <div>
+                  <h2 class="text-base font-bold text-[#F8F5FF]">Recent Conversations</h2>
+                  <p class="text-xs text-[#B8AACD]">Click any thread to continue in AI Workspace</p>
+                </div>
+                <button onclick="switchDashboardTab('conversations')" class="text-xs text-[#C4B5FD] hover:underline font-semibold">Manage All</button>
+              </div>
+              <div id="overview-recent-convos" class="space-y-2.5">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+
+            <!-- Activity Overview — Computed Dynamically from Local State (5 cols) -->
+            <div class="lg:col-span-5 glass-card rounded-2xl p-5 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <h2 class="text-base font-bold text-[#F8F5FF]">Activity Overview</h2>
+                  <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-[#211638] border border-[#35244D] text-[#C4B5FD]">Local Session</span>
+                </div>
+                <p class="text-xs text-[#B8AACD] mb-3">Dynamic distribution of threads across specialists in your local session:</p>
+                <div id="overview-productivity-bars" class="space-y-3 text-xs">
+                  <!-- Populated dynamically -->
+                </div>
+              </div>
+              <div class="mt-4 pt-3 border-t border-[#35244D] flex items-center justify-between text-xs text-[#B8AACD]">
+                <span>Total Session Messages: <strong id="overview-total-messages" class="text-[#F8F5FF]">10</strong></span>
+                <button onclick="switchDashboardTab('workspace')" class="text-[#C4B5FD] hover:underline font-semibold">Open AI Workspace →</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- VIEW 2: AI WORKSPACE (DARK PURPLE CONVERSATIONAL INTERFACE)     -->
+        <!-- =============================================================== -->
+        <section id="sec-workspace" class="dashboard-section hidden">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+            <!-- Left Thread History Drawer (3 cols) -->
+            <div class="lg:col-span-3 glass-card rounded-2xl p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <h2 class="text-xs font-mono uppercase tracking-wider text-[#B8AACD] font-semibold">Threads</h2>
+                <button onclick="startNewConversation()" class="text-xs font-semibold text-[#C4B5FD] hover:text-[#DDD6FE] flex items-center gap-1">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                  <span>New</span>
+                </button>
+              </div>
+              <div id="workspace-thread-list" class="space-y-1.5 max-h-[470px] overflow-y-auto pr-1">
+                <!-- Populated dynamically -->
+              </div>
+              <div class="pt-2 border-t border-[#35244D] text-[11px] text-[#827493]">
+                <span class="text-[#C4B5FD] font-mono">SYNC</span> Multi-turn context preserved per thread.
+              </div>
+            </div>
+
+            <!-- Central Dark Purple Chat Workspace (9 cols) -->
+            <div class="lg:col-span-9 glass-elevated rounded-2xl flex flex-col min-h-[670px] max-h-[85vh] overflow-hidden">
+
+              <!-- Chat Top Control Header -->
+              <div class="p-4 border-b border-[#35244D] bg-[#100B1D]/90 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <div id="chat-active-agent-dot" class="w-3 h-3 rounded-full bg-[#A855F7] shrink-0"></div>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                      <h2 id="chat-thread-title" class="text-sm font-bold text-[#F8F5FF] truncate">Python Binary Search &amp; Complexity</h2>
+                      <span id="chat-agent-pill" class="px-2 py-0.5 rounded text-[10px] font-mono bg-[#8B5CF6]/20 text-[#DDD6FE] border border-[#8B5CF6]/40 shrink-0">
+                        Coding Agent
+                      </span>
+                    </div>
+                    <p id="chat-routing-subtitle" class="text-[11px] text-[#B8AACD] truncate">
+                      Automatic Routing Mode • Classifies intent dynamically
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Routing Mode, Agent Selector & Clear Controls -->
+                <div class="flex flex-wrap items-center gap-2">
+                  <div class="flex items-center bg-[#090611] p-1 rounded-xl border border-[#35244D] text-xs">
+                    <button id="btn-route-auto" onclick="setChatRoutingMode('auto')" class="px-2.5 py-1 rounded-lg font-semibold bg-[#8B5CF6] text-[#F8F5FF] transition" title="Automatically routes to 1 specialist or triggers a Multi-Agent Swarm for complex tasks">
+                      Auto-Orchestrate
+                    </button>
+                    <button id="btn-route-swarm" onclick="setChatRoutingMode('swarm')" class="px-2.5 py-1 rounded-lg font-semibold text-[#B8AACD] hover:text-[#F8F5FF] transition flex items-center gap-1" title="Forces multi-specialist collaboration and synthesis">
+                      <i data-lucide="network" class="w-3 h-3"></i>
+                      <span>Multi-Agent Swarm</span>
+                    </button>
+                    <button id="btn-route-manual" onclick="setChatRoutingMode('manual')" class="px-2.5 py-1 rounded-lg font-semibold text-[#B8AACD] hover:text-[#F8F5FF] transition" title="Lock conversation to a specific specialist">
+                      Manual
+                    </button>
+                  </div>
+
+                  <select id="manual-agent-select" onchange="onManualAgentChange(this.value)" aria-label="Select Specialist Agent" class="px-3 py-1.5 rounded-xl bg-[#090611] border border-[#35244D] text-xs text-[#F8F5FF] outline-none focus:border-[#A855F7]">
+                    <option value="research">Research Agent</option>
+                    <option value="coding">Coding Agent</option>
+                    <option value="writing">Writing Agent</option>
+                    <option value="math">Mathematics Agent</option>
+                    <option value="general">General Assistant</option>
+                  </select>
+
+                  <button onclick="clearCurrentChat()" class="px-2.5 py-1.5 rounded-xl bg-[#19112B] hover:bg-[#211638] border border-[#35244D] text-xs text-[#B8AACD] hover:text-[#F8F5FF] transition flex items-center gap-1">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                    <span>Clear</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Live Routing Pipeline Trace Strip -->
+              <div id="chat-routing-banner" class="px-4 py-2 bg-[#090611]/95 border-b border-[#35244D] flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-[#B8AACD]">
+                <span id="chat-routing-trace">Pipeline: USER QUERY → INTENT ANALYSIS → SPECIALIST SELECTION → GEMINI INFERENCE → RESPONSE</span>
+              </div>
+
+              <!-- Dark Purple Messages Container (#090611 / #100B1D) -->
+              <div id="chat-messages-container" class="flex-1 p-4 sm:p-6 overflow-y-auto space-y-5 bg-[#090611]/75">
+                <!-- Populated dynamically -->
+              </div>
+
+              <!-- Suggested Prompts Strip -->
+              <div class="px-4 pt-2.5 pb-1 bg-[#100B1D]/85 border-t border-[#35244D]/80">
+                <div class="flex items-center gap-2 overflow-x-auto pb-1.5 text-xs">
+                  <span class="text-[11px] font-mono text-[#827493] shrink-0">Try asking:</span>
+                  <div id="chat-suggested-prompts" class="flex items-center gap-2">
+                    <!-- Populated dynamically -->
+                  </div>
+                </div>
+              </div>
+
+              <!-- Message Composer with Lavender Accent Send Button -->
+              <div class="p-4 bg-[#100B1D] border-t border-[#35244D]">
+                <form onsubmit="handleChatSubmit(event)" class="flex items-end gap-3">
+                  <textarea id="chat-input-box" rows="2" onkeydown="handleChatKeydown(event)" placeholder="Ask anything — follow up naturally, request code, analyze research, or solve math..." class="flex-1 rounded-xl bg-[#090611] border border-[#35244D] focus:border-[#A855F7] outline-none px-4 py-3 text-sm text-[#F8F5FF] placeholder-[#827493] resize-none"></textarea>
+                  <button id="chat-send-btn" type="submit" class="px-5 py-3.5 rounded-xl bg-[#C4B5FD] hover:bg-[#DDD6FE] disabled:opacity-50 text-[#090611] font-bold text-sm shadow-glow-lavender flex items-center gap-2 shrink-0 transition">
+                    <span>Send</span>
+                    <i data-lucide="send" class="w-4 h-4"></i>
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- VIEW 3: SPECIALIST AGENTS (5 UNIQUE PURPLE-TONED IDENTITIES)    -->
+        <!-- =============================================================== -->
+        <section id="sec-agents" class="dashboard-section hidden space-y-6">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div class="space-y-1.5">
+              <span class="heading-eyebrow-rule text-xs font-mono uppercase tracking-wider text-[#C4B5FD]">Domain Specialization</span>
+              <h2 class="text-2xl font-bold tracking-tight text-[#F8F5FF]">Five Intelligent Specialist Agents</h2>
+              <div class="heading-accent-line"></div>
+              <p class="text-sm text-[#B8AACD] pt-1 max-w-2xl">
+                Each specialist carries a unique purple-toned visual identity, domain capabilities, and clickable example prompts.
+              </p>
+            </div>
+            <div class="px-3.5 py-2 rounded-xl bg-[#19112B] border border-[#35244D] text-xs text-[#B8AACD]">
+              Active Specialist: <strong id="directory-selected-agent" class="text-[#C4B5FD]">Coding Agent</strong>
+            </div>
+          </div>
+
+          <div id="agents-directory-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+            <!-- Populated dynamically -->
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- VIEW 4: CAPABILITIES (10-CARD FEATURE SHOWCASE)                 -->
+        <!-- =============================================================== -->
+        <section id="sec-capabilities" class="dashboard-section hidden space-y-6">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div class="space-y-1.5">
+              <span class="heading-eyebrow-rule text-xs font-mono uppercase tracking-wider text-[#A855F7]">Platform Feature Suite</span>
+              <h2 class="text-2xl font-bold tracking-tight text-[#F8F5FF]">Advanced AI Capabilities</h2>
+              <div class="heading-accent-line"></div>
+              <p class="text-sm text-[#B8AACD] pt-1 max-w-3xl">
+                Explore the 10 core capabilities powering NexaMind AI across multi-agent orchestration, natural conversation, and enterprise governance.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <span class="px-2.5 py-1 rounded-lg bg-[#34D399]/15 text-[#34D399] border border-[#34D399]/30 font-mono">● Active in Workspace</span>
+              <span class="px-2.5 py-1 rounded-lg bg-[#A855F7]/15 text-[#DDD6FE] border border-[#A855F7]/30 font-mono">● Multi-Agent Core</span>
+            </div>
+          </div>
+
+          <div id="capabilities-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <!-- Populated dynamically -->
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- VIEW 5: VISUAL ARCHITECTURE & 8-TECH STACK SHOWCASE             -->
+        <!-- =============================================================== -->
+        <section id="sec-architecture" class="dashboard-section hidden space-y-6">
+          <div class="space-y-1.5">
+            <span class="heading-eyebrow-rule text-xs font-mono uppercase tracking-wider text-[#C4B5FD]">System Architecture</span>
+            <h2 class="text-2xl font-bold tracking-tight text-[#F8F5FF]">7-Node Visual Architecture &amp; Technology Stack</h2>
+            <div class="heading-accent-line"></div>
+            <p class="text-sm text-[#B8AACD] pt-1 max-w-3xl">
+              Click any node along the purple pipeline (<code class="text-[#DDD6FE] font-mono">User → Interface → Input Processing → Intelligent Agent Router → Specialist AI Agent → Language Model → Response</code>) to inspect its technical specification.
+            </p>
+          </div>
+
+          <!-- Interactive 7-Node Visual Architecture Diagram -->
+          <div class="glass-elevated rounded-2xl p-5 sm:p-6 space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-bold text-[#F8F5FF]">Interactive Pipeline Visualization</h3>
+              <button onclick="animateArchitectureFlow()" class="px-3.5 py-1.5 rounded-xl bg-[#8B5CF6]/25 hover:bg-[#8B5CF6]/35 text-[#DDD6FE] border border-[#8B5CF6]/50 text-xs font-mono font-semibold transition flex items-center gap-1.5">
+                <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                <span>Pulse Signal Flow</span>
+              </button>
+            </div>
+
+            <!-- Horizontal / Responsive Connected 7-Node Pipeline -->
+            <div id="architecture-nodes-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3">
+              <!-- Populated dynamically -->
+            </div>
+
+            <!-- Expandable Node Technical Inspector -->
+            <div id="architecture-node-detail" class="p-5 rounded-2xl bg-[#090611] border border-[#35244D] grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <!-- 8-Item Technology Stack Showcase -->
+          <div class="space-y-4 pt-2">
+            <div class="space-y-1.5">
+              <span class="heading-eyebrow-rule text-xs font-mono uppercase tracking-wider text-[#A855F7]">Ecosystem &amp; Tooling</span>
+              <div class="flex items-center gap-3">
+                <h3 class="text-xl font-bold tracking-tight text-[#F8F5FF] shrink-0">Technology Stack Overview</h3>
+                <div class="heading-divider-line"></div>
+              </div>
+              <p class="text-xs sm:text-sm text-[#B8AACD]">
+                Accurate architectural roles distinguishing in-browser artifact technologies from external Python backend and cloud deployment platforms.
+              </p>
+            </div>
+            <div id="tech-stack-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- VIEW 6: CONVERSATIONS MANAGER                                   -->
+        <!-- =============================================================== -->
+        <section id="sec-conversations" class="dashboard-section hidden space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1.5">
+              <span class="heading-eyebrow-rule text-xs font-mono uppercase tracking-wider text-[#C4B5FD]">Session Manager</span>
+              <h2 class="text-2xl font-bold tracking-tight text-[#F8F5FF]">Conversation Management</h2>
+              <div class="heading-accent-line"></div>
+              <p class="text-sm text-[#B8AACD] pt-1">
+                Search, filter, resume, create, or delete conversation threads across your workspace.
+              </p>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <button onclick="startNewConversation()" class="btn-quantum px-4 py-2.5 rounded-xl text-[#F8F5FF] text-xs sm:text-sm font-semibold flex items-center gap-1.5">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                <span>New Conversation</span>
+              </button>
+              <button onclick="resetDemoConversations()" class="px-4 py-2.5 rounded-xl bg-[#19112B] hover:bg-[#211638] border border-[#35244D] text-xs sm:text-sm font-semibold text-[#B8AACD] hover:text-[#F8F5FF] transition">
+                Restore Starter Threads
+              </button>
+            </div>
+          </div>
+
+          <!-- Search & Filter -->
+          <div class="glass-card rounded-2xl p-4 space-y-3">
+            <div class="flex flex-col md:flex-row gap-3">
+              <div class="relative flex-1">
+                <i data-lucide="search" class="w-4 h-4 text-[#827493] absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input id="conversation-search-input" type="text" oninput="renderConversationsManager()" placeholder="Search conversations by title, specialist, or message text..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#090611] border border-[#35244D] focus:border-[#A855F7] outline-none text-sm text-[#F8F5FF]" />
+              </div>
+              <select id="conversation-agent-filter" onchange="renderConversationsManager()" class="px-3.5 py-2.5 rounded-xl bg-[#090611] border border-[#35244D] text-xs text-[#F8F5FF] outline-none focus:border-[#A855F7]">
+                <option value="all">All Specialists</option>
+                <option value="research">Research Agent</option>
+                <option value="coding">Coding Agent</option>
+                <option value="writing">Writing Agent</option>
+                <option value="math">Mathematics Agent</option>
+                <option value="general">General Assistant</option>
+              </select>
+            </div>
+            <div class="text-xs text-[#B8AACD] bg-[#090611] px-3.5 py-2.5 rounded-xl border border-[#35244D] flex items-center gap-2">
+              <i data-lucide="database" class="w-4 h-4 text-[#C4B5FD] shrink-0"></i>
+              <span><strong class="text-[#F8F5FF]">Session Storage:</strong> Threads are synchronized in active browser memory for instant specialist switching and search.</span>
+            </div>
+          </div>
+
+          <div id="conversations-manager-list" class="space-y-3">
+            <!-- Populated dynamically -->
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- VIEW 7: SETTINGS & 8-PILLAR SECURITY / RESPONSIBLE AI           -->
+        <!-- =============================================================== -->
+        <section id="sec-settings" class="dashboard-section hidden space-y-6">
+          <div class="space-y-1.5">
+            <span class="heading-eyebrow-rule text-xs font-mono uppercase tracking-wider text-[#A855F7]">Workspace Controls &amp; Trust</span>
+            <h2 class="text-2xl font-bold tracking-tight text-[#F8F5FF]">Settings, Security &amp; Responsible AI</h2>
+            <div class="heading-accent-line"></div>
+            <p class="text-sm text-[#B8AACD] pt-1 max-w-3xl">
+              Configure Quantum Purple ambient lighting, interface density, default routing mode, model profiles, and review NexaMind AI’s security architecture.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Appearance & Session Controls -->
+            <div class="glass-card rounded-2xl p-6 space-y-4">
+              <h3 class="text-base font-bold text-[#F8F5FF] flex items-center gap-2">
+                <i data-lucide="palette" class="w-4 h-4 text-[#C4B5FD]"></i>
+                <span>Appearance &amp; Session Controls</span>
+              </h3>
+
+              <div class="flex items-center justify-between p-3.5 rounded-xl bg-[#090611] border border-[#35244D]">
+                <div>
+                  <div class="text-sm font-semibold text-[#F8F5FF]">Quantum Ambient Glow</div>
+                  <div class="text-xs text-[#B8AACD]">Enable subtle radial purple &amp; lavender lighting</div>
+                </div>
+                <input type="checkbox" checked onchange="document.body.classList.toggle('no-glow', !this.checked); showToast('Updated Quantum ambient glow')" class="w-4 h-4 accent-[#8B5CF6]" />
+              </div>
+
+              <div class="flex items-center justify-between p-3.5 rounded-xl bg-[#090611] border border-[#35244D]">
+                <div>
+                  <div class="text-sm font-semibold text-[#F8F5FF]">Compact Density</div>
+                  <div class="text-xs text-[#B8AACD]">Tighten card padding for dense multi-agent workflows</div>
+                </div>
+                <input type="checkbox" onchange="document.body.classList.toggle('compact-ui', this.checked); showToast('Updated interface density')" class="w-4 h-4 accent-[#8B5CF6]" />
+              </div>
+
+              <div class="flex items-center justify-between p-3.5 rounded-xl bg-[#090611] border border-[#35244D]">
+                <div>
+                  <div class="text-sm font-semibold text-[#F8F5FF]">Smooth Typewriter Reveal</div>
+                  <div class="text-xs text-[#B8AACD]">Stream assistant responses smoothly into the conversation</div>
+                </div>
+                <input type="checkbox" checked onchange="state.smoothTyping = this.checked; showToast('Updated response reveal style')" class="w-4 h-4 accent-[#8B5CF6]" />
+              </div>
+
+              <div class="pt-1 flex items-center justify-between gap-3">
+                <span class="text-xs text-[#B8AACD]">Clear all conversation threads from workspace:</span>
+                <button onclick="clearAllHistoryToEmpty()" class="px-3.5 py-2 rounded-xl bg-[#FB7185]/15 hover:bg-[#FB7185]/25 border border-[#FB7185]/40 text-xs font-semibold text-[#FB7185] transition">
+                  Clear All Threads
+                </button>
+              </div>
+            </div>
+
+            <!-- Routing Mode, Default Specialist & Model Preferences -->
+            <div class="glass-card rounded-2xl p-6 space-y-4">
+              <h3 class="text-base font-bold text-[#F8F5FF] flex items-center gap-2">
+                <i data-lucide="sliders" class="w-4 h-4 text-[#A855F7]"></i>
+                <span>Routing, Specialist &amp; Model Preferences</span>
+              </h3>
+
+              <div class="p-3.5 rounded-xl bg-[#090611] border border-[#35244D] space-y-2">
+                <label class="text-xs font-semibold text-[#F8F5FF] block">Default Routing Mode</label>
+                <div class="grid grid-cols-2 gap-2 text-xs">
+                  <button onclick="setDefaultRoutingPreference(true)" id="pref-route-auto" class="py-2 px-3 rounded-lg bg-[#8B5CF6] text-[#F8F5FF] font-semibold transition">Automatic Routing</button>
+                  <button onclick="setDefaultRoutingPreference(false)" id="pref-route-manual" class="py-2 px-3 rounded-lg bg-[#19112B] text-[#B8AACD] font-semibold transition">Manual Selection</button>
+                </div>
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-[#090611] border border-[#35244D] space-y-2">
+                <label for="pref-default-agent" class="text-xs font-semibold text-[#F8F5FF] block">Default Specialist</label>
+                <select id="pref-default-agent" onchange="state.manualAgentId = this.value; showToast('Default specialist updated')" class="w-full px-3 py-2 rounded-lg bg-[#19112B] border border-[#35244D] text-xs text-[#F8F5FF] outline-none">
+                  <option value="general">General Assistant</option>
+                  <option value="coding">Coding Agent</option>
+                  <option value="research">Research Agent</option>
+                  <option value="writing">Writing Agent</option>
+                  <option value="math">Mathematics Agent</option>
+                </select>
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-[#090611] border border-[#35244D] space-y-2">
+                <label for="pref-model-select" class="text-xs font-semibold text-[#F8F5FF] block">Response Style &amp; Temperature</label>
+                <select id="pref-model-select" onchange="updateModelProfile(this.value)" class="w-full px-3 py-2 rounded-lg bg-[#19112B] border border-[#35244D] text-xs text-[#F8F5FF] outline-none">
+                  <option value="Gemini 3 Flash • Balanced">Gemini 3 Flash • Balanced (Recommended)</option>
+                  <option value="Gemini 3 Flash • Precise">Gemini 3 Flash • Precise &amp; Analytical</option>
+                  <option value="Gemini 3 Flash • Creative">Gemini 3 Flash • Creative &amp; Expressive</option>
+                </select>
+              </div>
+
+              <div class="p-3 rounded-xl bg-[#211638]/70 border border-[#35244D] text-xs text-[#B8AACD]">
+                <strong class="text-[#DDD6FE]">Enterprise Credential Protection:</strong> API credentials are securely managed via environment isolation and never exposed in client interfaces.
+              </div>
+            </div>
+          </div>
+
+          <!-- 8-PILLAR SECURITY & RESPONSIBLE AI SECTION -->
+          <div class="glass-elevated rounded-2xl p-6 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#35244D] pb-4">
+              <div>
+                <span class="text-xs font-mono uppercase text-[#34D399]">Security &amp; Responsible AI Governance</span>
+                <h3 class="text-lg font-bold text-[#F8F5FF] mt-0.5">8 Pillars of Secure Multi-Agent Deployment</h3>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-[#34D399]/15 text-[#34D399] border border-[#34D399]/30 font-mono text-xs">
+                Zero Frontend Secrets
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+              <div class="p-4 rounded-xl bg-[#090611] border border-[#35244D] space-y-1.5">
+                <div class="font-bold text-[#F8F5FF]">1. Secure API Key Management</div>
+                <p class="text-[#B8AACD] leading-relaxed">API keys are never embedded in frontend JavaScript bundles or committed to version control.</p>
+              </div>
+              <div class="p-4 rounded-xl bg-[#090611] border border-[#35244D] space-y-1.5">
+                <div class="font-bold text-[#F8F5FF]">2. Environment Variable Protection</div>
+                <p class="text-[#B8AACD] leading-relaxed">Secrets reside solely in encrypted server runtime environment variables (<code class="text-[#C4B5FD] font-mono">OPENAI_API_KEY</code>).</p>
+              </div>
+              <div class="p-4 rounded-xl bg-[#090611] border border-[#35244D] space-y-1.5">
+                <div class="font-bold text-[#F8F5FF]">3. Server-Side API Calls</div>
+                <p class="text-[#B8AACD] leading-relaxed">Browser clients interact only with authenticated backend endpoints that broker LLM inference.</p>
+              </div>
+              <div class="p-4 rounded-xl bg-[#090611] border border-[#35244D] space-y-1.5">
+                <div class="font-bold text-[#F8F5FF]">4. Input Validation</div>
+                <p class="text-[#B8AACD] leading-relaxed">User prompts are sanitized, length-bounded, and HTML-escaped prior to processing or rendering.</p>
+              </div>
+              <div class="p-4 rounded-xl bg-[#090611] border border-[#35244D] space-y-1.5">
+                <div class="font-bold text-[#F8F5FF]">5. Privacy Considerations</div>
+                <p class="text-[#B8AACD] leading-relaxed">Minimal session retention, instant local clearing, and clear disclosure of local vs. cloud storage.</p>
+              </div>
+              <div class="p-4 rounded-xl bg-[#090611] border border-[#35244D] space-y-1.5">
+                <div class="font-bold text-[#F8F5FF]">6. Responsible AI</div>
+                <p class="text-[#B8AACD] leading-relaxed">Clear AI attribution and guidance encouraging human verification on critical code or research outputs.</p>
+              </div>
+              <div class="p-4 rounded-xl bg-[#090611] border border-[#35244D] space-y-1.5">
+                <div class="font-bold text-[#F8F5FF]">7. Error Handling</div>
+                <p class="text-[#B8AACD] leading-relaxed">Graceful error recovery banners catch timeouts and rate limits without leaking stack traces.</p>
+              </div>
+              <div class="p-4 rounded-xl bg-[#090611] border border-[#35244D] space-y-1.5">
+                <div class="font-bold text-[#F8F5FF]">8. Rate-Limit Awareness</div>
+                <p class="text-[#B8AACD] leading-relaxed">Backend request throttling and exponential backoff protect upstream API quotas.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- VIEW 8: ABOUT NEXA MIND AI                                      -->
+        <!-- =============================================================== -->
+        <section id="sec-about" class="dashboard-section hidden space-y-6">
+          <div class="glass-elevated rounded-3xl p-6 sm:p-8 space-y-6">
+            <div class="max-w-3xl space-y-3">
+              <span class="heading-eyebrow-rule text-xs font-mono uppercase tracking-wider text-[#DDD6FE]">
+                One Intelligence. Multiple Possibilities.
+              </span>
+              <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-[#F8F5FF]">About NexaMind AI</h2>
+              <div class="heading-accent-line"></div>
+              <p class="text-sm sm:text-base text-[#B8AACD] leading-relaxed pt-1">
+                <strong class="text-[#F8F5FF]">Project Overview:</strong> NexaMind AI is a multi-agent intelligent assistant concept that unifies five specialized AI assistants inside one cohesive Quantum Purple digital workspace—empowering users to research, code, write, solve mathematical problems, and organize daily productivity without friction.
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-2">
+              <div class="lg:col-span-5 p-6 rounded-2xl bg-[#090611] border border-[#35244D] flex flex-col justify-between space-y-4">
+                <div class="space-y-2">
+                  <span class="text-xs font-mono uppercase tracking-wider text-[#C4B5FD]">Project Vision</span>
+                  <h3 class="text-xl font-bold text-[#F8F5FF]">Organized, Accessible &amp; Productive AI</h3>
+                  <p class="text-sm text-[#B8AACD] leading-relaxed">
+                    To make artificial intelligence more structured, transparent, and actionable—giving students, developers, writers, and analysts clear visibility into how specialized agents collaborate on their work.
+                  </p>
+                </div>
+                <button onclick="switchDashboardTab('workspace')" class="btn-quantum self-start px-4 py-2.5 rounded-xl text-[#F8F5FF] text-xs font-semibold">
+                  Open AI Workspace →
+                </button>
+              </div>
+
+              <div class="lg:col-span-7 p-6 rounded-2xl bg-[#090611] border border-[#35244D] space-y-4">
+                <span class="text-xs font-mono uppercase tracking-wider text-[#A855F7]">Six Core Project Objectives</span>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  <div class="p-3.5 rounded-xl bg-[#19112B]/80 border border-[#35244D]">
+                    <div class="font-bold text-[#F8F5FF] mb-1">1. Simplify Access to Specialized AI</div>
+                    <p class="text-[#B8AACD]">Deliver immediate access to domain-tuned assistants without complex prompt engineering.</p>
+                  </div>
+                  <div class="p-3.5 rounded-xl bg-[#19112B]/80 border border-[#35244D]">
+                    <div class="font-bold text-[#F8F5FF] mb-1">2. Improve Productivity</div>
+                    <p class="text-[#B8AACD]">Accelerate daily workflows with quick-launch actions, reusable threads, and clean formatting.</p>
+                  </div>
+                  <div class="p-3.5 rounded-xl bg-[#19112B]/80 border border-[#35244D]">
+                    <div class="font-bold text-[#F8F5FF] mb-1">3. Support Academic Learning</div>
+                    <p class="text-[#B8AACD]">Provide structured literature outlines and step-by-step mathematical explanations.</p>
+                  </div>
+                  <div class="p-3.5 rounded-xl bg-[#19112B]/80 border border-[#35244D]">
+                    <div class="font-bold text-[#F8F5FF] mb-1">4. Assist Developers &amp; Writers</div>
+                    <p class="text-[#B8AACD]">Pair clean Python code assistance with executive communication and documentation tools.</p>
+                  </div>
+                  <div class="p-3.5 rounded-xl bg-[#19112B]/80 border border-[#35244D]">
+                    <div class="font-bold text-[#F8F5FF] mb-1">5. Demonstrate Intelligent Agent Routing</div>
+                    <p class="text-[#B8AACD]">Visualize how intent analysis dispatches queries automatically or via manual override.</p>
+                  </div>
+                  <div class="p-3.5 rounded-xl bg-[#19112B]/80 border border-[#35244D]">
+                    <div class="font-bold text-[#F8F5FF] mb-1">6. Provide an Exclusive SaaS Experience</div>
+                    <p class="text-[#B8AACD]">Deliver a refined, responsive Quantum Purple dark interface built for clarity and trust.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PERSISTENT APPLICATION FOOTER -->
+        <footer class="mt-10 glass-card rounded-2xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#B8AACD]">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-lg bg-gradient-to-br from-[#8B5CF6] to-[#A855F7] flex items-center justify-center text-[#F8F5FF] font-bold">N</span>
+            <div>
+              <span class="font-bold text-[#F8F5FF]">NexaMind AI</span> — One Intelligence. Multiple Possibilities.
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-4">
+            <button onclick="returnToHomepage()" class="hover:text-[#DDD6FE] transition">Home</button>
+            <button onclick="switchDashboardTab('agents')" class="hover:text-[#DDD6FE] transition">AI Agents</button>
+            <button onclick="switchDashboardTab('architecture')" class="hover:text-[#DDD6FE] transition">Architecture</button>
+            <button onclick="switchDashboardTab('settings')" class="hover:text-[#DDD6FE] transition">Security</button>
+            <button onclick="switchDashboardTab('about')" class="hover:text-[#DDD6FE] transition">About</button>
+          </div>
+        </footer>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Toast Feedback Notification -->
+  <div id="toast-notification" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="px-4 py-2.5 rounded-xl bg-[#211638] border border-[#8B5CF6] text-[#F8F5FF] text-xs font-medium shadow-soft-purple flex items-center gap-2">
+      <span class="w-2 h-2 rounded-full bg-[#C4B5FD]"></span>
+      <span id="toast-notification-text">Action completed</span>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. PLATFORM DATA DEFINITIONS (NAV, SPECIALISTS, CAPABILITIES, ARCH, TECH)
+    // =========================================================================
+    const NAV_ITEMS = [
+      { id: 'overview', label: 'Overview', icon: 'layout-dashboard' },
+      { id: 'workspace', label: 'AI Workspace', icon: 'message-square-code' },
+      { id: 'agents', label: 'Specialist Agents', icon: 'users' },
+      { id: 'capabilities', label: 'Capabilities', icon: 'layers' },
+      { id: 'conversations', label: 'Conversations', icon: 'history' },
+      { id: 'architecture', label: 'Architecture', icon: 'network' },
+      { id: 'settings', label: 'Settings & Security', icon: 'shield-check' },
+      { id: 'about', label: 'About', icon: 'info' }
+    ];
+
+    const SPECIALIST_AGENTS = {
+      research: {
+        id: 'research',
+        name: 'Research Agent',
+        role: 'Academic & Literature Synthesis',
+        icon: 'book-open',
+        accent: '#C4B5FD',
+        borderCol: 'rgba(196, 181, 253, 0.35)',
+        badgeBg: 'rgba(196, 181, 253, 0.14)',
+        cardGradient: 'linear-gradient(155deg, rgba(33, 22, 56, 0.9), rgba(25, 17, 43, 0.95))',
+        description: 'Explores complex academic literature, synthesizes technical papers, builds structured research outlines, and compares architectural trade-offs.',
+        capabilities: ['Literature Synthesis', 'Research Outlines', 'Comparative Analysis', 'Citation Structuring'],
+        systemInstruction: 'You are the NexaMind Research Agent. Provide structured, scholarly, objective syntheses with clear headings, comparative trade-offs, and key takeaways.',
+        examples: [
+          'Explain machine learning research on transformer attention mechanisms',
+          'Create a structured literature review outline on Retrieval-Augmented Generation (RAG)',
+          'Compare dense vector retrieval vs. hybrid BM25 lexical search'
+        ]
+      },
+      coding: {
+        id: 'coding',
+        name: 'Coding Agent',
+        role: 'Python & Systems Engineering',
+        icon: 'code-2',
+        accent: '#A855F7',
+        borderCol: 'rgba(168, 85, 247, 0.4)',
+        badgeBg: 'rgba(168, 85, 247, 0.16)',
+        cardGradient: 'linear-gradient(155deg, rgba(38, 21, 68, 0.92), rgba(25, 17, 43, 0.95))',
+        description: 'Writes clean, production-grade Python and web code, debugs edge cases, analyzes algorithmic complexity, and designs resilient software architectures.',
+        capabilities: ['Python Generation', 'Debugging & Refactoring', 'Big-O Complexity', 'API & Async Design'],
+        systemInstruction: 'You are the NexaMind Coding Agent. Write clean, idiomatic, type-annotated code with concise explanations of time/space complexity and edge cases.',
+        examples: [
+          'Write Python code for an async retry decorator with exponential backoff',
+          'Implement a thread-safe LRU cache in Python with type annotations',
+          'Explain time and space complexity of QuickSort vs. MergeSort'
+        ]
+      },
+      writing: {
+        id: 'writing',
+        name: 'Writing Agent',
+        role: 'Executive & Technical Communication',
+        icon: 'pen-tool',
+        accent: '#8B5CF6',
+        borderCol: 'rgba(139, 92, 246, 0.4)',
+        badgeBg: 'rgba(139, 92, 246, 0.16)',
+        cardGradient: 'linear-gradient(155deg, rgba(31, 21, 61, 0.92), rgba(25, 17, 43, 0.95))',
+        description: 'Crafts executive emails, product documentation, technical proposals, and polished content tailored to stakeholder tone and clarity.',
+        capabilities: ['Executive Emails', 'Technical Docs', 'Tone Refinement', 'Product Messaging'],
+        systemInstruction: 'You are the NexaMind Writing Agent. Produce clear, persuasive, well-structured prose tailored to the user’s target audience and tone.',
+        examples: [
+          'Draft a professional email announcing our NexaMind AI workspace to stakeholders',
+          'Write concise API onboarding documentation for a new developer portal',
+          'Polish a product launch summary for an executive briefing'
+        ]
+      },
+      math: {
+        id: 'math',
+        name: 'Mathematics Agent',
+        role: 'Quantitative & Symbolic Reasoning',
+        icon: 'calculator',
+        accent: '#DDD6FE',
+        borderCol: 'rgba(221, 214, 254, 0.35)',
+        badgeBg: 'rgba(221, 214, 254, 0.14)',
+        cardGradient: 'linear-gradient(155deg, rgba(35, 24, 60, 0.9), rgba(25, 17, 43, 0.95))',
+        description: 'Solves algebraic equations, calculus derivations, probability & statistics problems, and FLOP/memory estimations with step-by-step verification.',
+        capabilities: ['Algebra & Calculus', 'Probability & Stats', 'Step-by-Step Proofs', 'Complexity Math'],
+        systemInstruction: 'You are the NexaMind Mathematics Agent. Solve quantitative problems step by step, clearly state formulas used, and verify final numerical answers.',
+        examples: [
+          'Solve this equation: 3x^2 - 11x - 4 = 0 step by step',
+          'Calculate Bayes theorem posterior probability for a medical test with 99% sensitivity',
+          'Compute memory footprint in GB for 1M float16 vectors of dimension 1536'
+        ]
+      },
+      general: {
+        id: 'general',
+        name: 'General Assistant',
+        role: 'Productivity & Strategic Synthesis',
+        icon: 'sparkles',
+        accent: '#E879F9',
+        borderCol: 'rgba(232, 121, 249, 0.35)',
+        badgeBg: 'rgba(232, 121, 249, 0.14)',
+        cardGradient: 'linear-gradient(155deg, rgba(37, 20, 58, 0.9), rgba(25, 17, 43, 0.95))',
+        description: 'Versatile everyday assistant for structured brainstorming, learning plans, weekly productivity workflows, and cross-topic explanations.',
+        capabilities: ['Workflow Planning', 'Concept Explanations', 'Brainstorming', 'Action Checklists'],
+        systemInstruction: 'You are the NexaMind General Assistant. Provide clear, practical, structured guidance and actionable checklists.',
+        examples: [
+          'Explain a general topic: how to structure a high-focus weekly deep-work schedule',
+          'Create a 30-day learning roadmap for mastering applied Generative AI',
+          'Summarize best practices for running effective engineering sprint retrospectives'
+        ]
+      }
+    };
+
+    const CAPABILITIES_DATA = [
+      { title: 'Intelligent Agent Routing', icon: 'git-branch', scope: 'Active in Workspace', desc: 'Analyzes prompt intent in real time and dispatches queries to the highest-fit specialist.', detail: 'Uses keyword & domain intent scoring with confidence indicators and instant routing traces.' },
+      { title: 'Multi-Agent Swarm Execution', icon: 'network', scope: 'Multi-Agent Core', desc: 'Chains multiple specialists sequentially so research, math, and coding outputs build upon each other.', detail: 'Passes structured handoff context between specialists before generating an executive synthesis.' },
+      { title: 'Manual Specialist Override', icon: 'sliders', scope: 'Active in Workspace', desc: 'Lock any conversation thread directly to a specific specialist whenever strict domain framing is desired.', detail: 'Available directly in the chat header and homepage routing lab.' },
+      { title: 'Multi-Turn Context Memory', icon: 'brain', scope: 'Active in Workspace', desc: 'Retains full conversation history across turns for natural follow-up questions and iterative refinement.', detail: 'Passes ordered user and assistant turns into Gemini 3 Flash inference.' },
+      { title: 'Code Generation & Complexity', icon: 'code-2', scope: 'Active in Workspace', desc: 'Produces syntax-styled code blocks with one-click copy buttons and Big-O complexity breakdowns.', detail: 'Powered by the Coding Agent persona and custom Marked.js code block rendering.' },
+      { title: 'Structured Academic Research', icon: 'book-open', scope: 'Active in Workspace', desc: 'Generates literature outlines, architectural comparisons, and structured technical briefings.', detail: 'Powered by the Research Agent persona.' },
+      { title: 'Step-by-Step Quantitative Math', icon: 'calculator', scope: 'Active in Workspace', desc: 'Breaks down algebraic equations, probability formulas, and compute estimations with verification.', detail: 'Powered by the Mathematics Agent persona.' },
+      { title: 'Executive Writing & Docs', icon: 'pen-tool', scope: 'Active in Workspace', desc: 'Drafts polished emails, product announcements, and developer documentation.', detail: 'Powered by the Writing Agent persona.' },
+      { title: 'Conversation Search & Management', icon: 'folder-search', scope: 'Active in Workspace', desc: 'Filter threads by specialist, search message content, resume sessions, or restore starter threads.', detail: 'Maintains real-time session state with instant search and filtering across all specialists.' },
+      { title: 'Response Temperature & UI Tuning', icon: 'sparkles', scope: 'Active in Workspace', desc: 'Switch between Balanced, Precise, and Creative response profiles alongside Quantum UI controls.', detail: 'Adjusts Gemini generation temperature and interface density dynamically.' }
+    ];
+
+    const ARCHITECTURE_NODES = [
+      { step: '01', name: 'User', status: 'Active', summary: 'Initiates single-domain prompts, follow-ups, or complex multi-agent swarm objectives.', io: 'Natural Language Query', tech: 'Web / Mobile Browser' },
+      { step: '02', name: 'Interface', status: 'Active', summary: 'Quantum Purple glassmorphic workspace with real-time streaming and handoff visualization.', io: 'UI State & Events', tech: 'HTML5, Tailwind CSS, Lucide' },
+      { step: '03', name: 'Input Processing', status: 'Active', summary: 'Sanitizes user text, attaches multi-turn thread history, and checks routing mode flags.', io: 'Validated Context Payload', tech: 'Client Input Guard' },
+      { step: '04', name: 'Intelligent Agent Router', status: 'Active', summary: 'Classifies domain intent and decides between single-specialist dispatch or sequential Swarm orchestration.', io: 'Specialist Plan & Confidence', tech: 'Heuristic + Intent Classifier' },
+      { step: '05', name: 'Specialist AI Agent', status: 'Active', summary: 'Injects tailored domain instructions (Research, Coding, Writing, Math, or General) and prior handoffs.', io: 'Scoped System Persona', tech: '5 Specialist Profiles' },
+      { step: '06', name: 'Language Model', status: 'Gemini Engine', summary: 'Executes low-latency reasoning, code synthesis, and multi-agent executive synthesis.', io: 'Structured Markdown Stream', tech: 'Gemini 3 Flash' },
+      { step: '07', name: 'Response', status: 'Active', summary: 'Renders formatted Markdown, copyable code blocks, handoff traces, and follow-up chips.', io: 'Interactive Message Card', tech: 'Marked.js + Smooth Reveal' }
+    ];
+
+    const TECH_STACK_DATA = [
+      { name: 'HTML5 & CSS3', badge: 'Frontend Core', color: '#C4B5FD', role: 'Semantic Structure & Quantum Theme', desc: 'Provides accessible layout semantics, custom animations, and Quantum Purple glassmorphic surfaces.' },
+      { name: 'Tailwind CSS', badge: 'Design System', color: '#A855F7', role: 'Responsive Utility Framework', desc: 'Powers utility-first responsive grids, dark surfaces, and consistent spacing across mobile and desktop.' },
+      { name: 'JavaScript (ES6+)', badge: 'Orchestration', color: '#8B5CF6', role: 'Routing & Swarm Engine', desc: 'Manages intent classification, sequential multi-agent handoffs, conversation state, and DOM rendering.' },
+      { name: 'Gemini 3 Flash API', badge: 'Inference Engine', color: '#34D399', role: 'Multi-Turn & Swarm Intelligence', desc: 'Powers live specialist reasoning, code generation, and multi-agent executive synthesis.' },
+      { name: 'Python 3.11+', badge: 'Backend Runtime', color: '#DDD6FE', role: 'Server-Side Agent Orchestration', desc: 'Production backend runtime for server-side agent pipelines, data connectors, and credential isolation.' },
+      { name: 'Streamlit', badge: 'Python Interface', color: '#E879F9', role: 'Data Science & Internal UI', desc: 'Python-native interface layer for rapid analytical workflows and internal enterprise tooling.' },
+      { name: 'GitHub', badge: 'Source Control', color: '#B8AACD', role: 'Version Control & CI/CD', desc: 'Manages repository history, pull request reviews, and automated continuous deployment workflows.' },
+      { name: 'Vercel', badge: 'Cloud Hosting', color: '#C4B5FD', role: 'Global Edge Deployment', desc: 'Cloud edge hosting infrastructure for high-availability web delivery and environment secret management.' }
+    ];
+
+    // =========================================================================
+    // 2. STARTER CONVERSATIONS (INCLUDING MULTI-AGENT SWARM COLLABORATION)
+    // =========================================================================
+    const INITIAL_CONVERSATIONS = [
+      {
+        id: 'conv-swarm-1',
+        title: 'Multi-Agent Swarm: Vector Search Engine',
+        agentId: 'coding',
+        routingMode: 'swarm',
+        messages: [
+          { role: 'user', text: 'Research cosine similarity for vector search, calculate the computational complexity for 1M embeddings of dimension 1536, and write a clean Python implementation.' },
+          {
+            role: 'assistant',
+            agentId: 'coding',
+            isSwarm: true,
+            confidence: 'Swarm • 3 Specialists',
+            reason: 'Cross-domain orchestration: Research Agent → Mathematics Agent → Coding Agent.',
+            swarmPipeline: [
+              {
+                agentId: 'research',
+                status: 'completed',
+                duration: '1.1s',
+                task: 'Architectural & Retrieval Synthesis',
+                output: 'Cosine similarity measures angular alignment between normalized dense vectors (`A·B / (||A|| ||B||)`), making it scale-invariant and ideal for semantic text embeddings. When vectors are L2-normalized at ingestion time, cosine similarity simplifies directly to an inner dot product.'
+              },
+              {
+                agentId: 'math',
+                status: 'completed',
+                duration: '0.9s',
+                task: 'FLOPs & Memory Complexity Analysis',
+                output: 'For `N = 1,000,000` vectors of dimension `D = 1,536` in `float32` (4 bytes): raw matrix memory is `10^6 × 1536 × 4 bytes ≈ 6.14 GB`. An exhaustive query requires `N × D = 1.536 × 10^9` multiply-accumulate operations (~3.07 GFLOPs per query).'
+              },
+              {
+                agentId: 'coding',
+                status: 'completed',
+                duration: '1.3s',
+                task: 'Vectorized NumPy Implementation',
+                output: 'Implemented a pre-normalized batch cosine similarity index using NumPy `argpartition` for `O(N)` top-k selection instead of full `O(N log N)` sorting.'
+              }
+            ],
+            rawText: `### Unified Multi-Agent Synthesis: High-Scale Vector Search\n\n#### 1. Retrieval Architecture (Research Agent)\nWhen embeddings are L2-normalized ahead of time, cosine similarity reduces to a pure inner dot product, eliminating repeated norm calculations during query execution.\n\n#### 2. Quantitative Footprint (Mathematics Agent)\n- **Memory Footprint:** \`1,000,000 × 1,536 × 4 bytes = 6.144 GB\` (\`float32\`) or \`3.072 GB\` (\`float16\`).\n- **Compute Cost:** \`1.536 × 10⁹\` dot-product pairs (\`~3.07 GFLOPs\`) per exhaustive scan.\n\n#### 3. Production Python Implementation (Coding Agent)\n\`\`\`python\nimport numpy as np\n\nclass VectorIndex:\n    def __init__(self, embeddings: np.ndarray) -> None:\n        norms = np.linalg.norm(embeddings, axis=1, keepdims=True)\n        self.normalized = embeddings / np.maximum(norms, 1e-12)\n\n    def top_k(self, query: np.ndarray, k: int = 5) -> tuple[np.ndarray, np.ndarray]:\n        q_norm = query / max(float(np.linalg.norm(query)), 1e-12)\n        scores = self.normalized @ q_norm\n        top_idx = np.argpartition(scores, -k)[-k:]\n        ranked = top_idx[np.argsort(scores[top_idx])[::-1]]\n        return ranked, scores[ranked]\n\`\`\``,
+            followUps: ['Add HNSW approximate nearest neighbor trade-offs', 'Quantize the vectors to int8 and calculate memory savings', 'Write pytest benchmarks for 100k vectors']
+          }
+        ]
+      },
+      {
+        id: 'conv-coding-1',
+        title: 'Python Binary Search & Complexity',
+        agentId: 'coding',
+        routingMode: 'auto',
+        messages: [
+          { role: 'user', text: 'Write Python code for a clean binary search function and explain its complexity.' },
+          {
+            role: 'assistant',
+            agentId: 'coding',
+            confidence: '97%',
+            reason: 'Detected Python programming and algorithmic implementation request.',
+            rawText: `Here is a type-annotated, iterative **Binary Search** implementation in Python:\n\n\`\`\`python\ndef binary_search(sorted_items: list[int], target: int) -> int:\n    """Return the index of target in sorted_items, or -1 if absent."""\n    left, right = 0, len(sorted_items) - 1\n\n    while left <= right:\n        mid = left + (right - left) // 2\n        if sorted_items[mid] == target:\n            return mid\n        elif sorted_items[mid] < target:\n            left = mid + 1\n        else:\n            right = mid - 1\n\n    return -1\n\`\`\`\n\n### Complexity Breakdown\n- **Time Complexity:** \`O(log n)\` — Halves the search space on every iteration.\n- **Space Complexity:** \`O(1)\` — Uses constant auxiliary memory regardless of list size.\n- **Overflow Safety:** Computing \`left + (right - left) // 2\` avoids integer overflow in fixed-width languages.`,
+            followUps: ['Convert this to a recursive version', 'How do I find the leftmost insertion index?', 'Write pytest unit tests for this function']
+          }
+        ]
+      },
+      {
+        id: 'conv-research-1',
+        title: 'Multi-Agent LLM Orchestration',
+        agentId: 'research',
+        routingMode: 'auto',
+        messages: [
+          { role: 'user', text: 'Explain machine learning research on multi-agent orchestration.' },
+          {
+            role: 'assistant',
+            agentId: 'research',
+            confidence: '95%',
+            reason: 'Detected academic research exploration and structured synthesis intent.',
+            rawText: `### Research Synthesis: Multi-Agent LLM Orchestration\n\nModern machine learning research shows that decomposing complex tasks across specialized agents consistently outperforms monolithic single-prompt workflows on reasoning and software engineering benchmarks.\n\n1. **Intent Routing & Triage:** Lightweight classifiers route incoming queries to domain-specific system instructions, minimizing context dilution.\n2. **Role Specialization:** Separating code generation, mathematical verification, and prose synthesis enables tailored formatting and stricter guardrails.\n3. **Iterative Verification:** Multi-agent pipelines allow critique and refinement loops that significantly reduce hallucination rates.`,
+            followUps: ['Compare router-based vs. debate-based multi-agent systems', 'What benchmarks evaluate multi-agent reliability?']
+          }
+        ]
+      },
+      {
+        id: 'conv-writing-1',
+        title: 'Enterprise Launch Stakeholder Email',
+        agentId: 'writing',
+        routingMode: 'manual',
+        messages: [
+          { role: 'user', text: 'Draft a professional email announcing our NexaMind AI workspace.' },
+          {
+            role: 'assistant',
+            agentId: 'writing',
+            confidence: 'Manual Selection',
+            reason: 'Routed directly to Writing Agent for executive communication.',
+            rawText: `**Subject:** Introducing NexaMind AI — Our Unified Multi-Agent Workspace\n\nDear Team,\n\nWe are excited to launch **NexaMind AI**, a unified intelligent workspace bringing five specialized AI assistants together for research, software engineering, technical writing, and quantitative problem-solving.\n\nWith automatic intent routing and seamless specialist switching, NexaMind AI streamlines complex daily workflows into one cohesive interface.\n\nBest regards,\n**Product & AI Architecture Team**`,
+            followUps: ['Make the tone slightly warmer and more concise', 'Create a short Slack announcement version']
+          }
+        ]
+      },
+      {
+        id: 'conv-math-1',
+        title: 'Quadratic Equation Step-by-Step',
+        agentId: 'math',
+        routingMode: 'auto',
+        messages: [
+          { role: 'user', text: 'Solve this equation: 2x^2 - 7x + 3 = 0' },
+          {
+            role: 'assistant',
+            agentId: 'math',
+            confidence: '98%',
+            reason: 'Detected algebraic equation solving request.',
+            rawText: `We solve \`2x² - 7x + 3 = 0\` using the quadratic formula:\n\n\`x = [ -b ± √(b² - 4ac) ] / (2a)\` where \`a = 2\`, \`b = -7\`, and \`c = 3\`.\n\n1. **Compute the Discriminant (Δ):**\n   \`Δ = (-7)² - 4(2)(3) = 49 - 24 = 25\`\n2. **Evaluate Both Roots:**\n   - \`x₁ = (7 + √25) / 4 = (7 + 5) / 4 = 3\`\n   - \`x₂ = (7 - √25) / 4 = (7 - 5) / 4 = 0.5\`\n\n**Verified Solution:** \`x = 3\` or \`x = 1/2\`.`,
+            followUps: ['Factor this quadratic expression directly', 'Find the vertex of the parabola y = 2x^2 - 7x + 3']
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 3. APPLICATION STATE
+    // =========================================================================
+    let state = {
+      activeTab: 'overview',
+      selectedDirectoryAgent: 'coding',
+      selectedArchNodeIndex: 3,
+      homeSandboxMode: 'auto',
+      conversations: JSON.parse(JSON.stringify(INITIAL_CONVERSATIONS)),
+      activeConversationId: 'conv-swarm-1',
+      routingMode: 'swarm',
+      manualAgentId: 'coding',
+      defaultAutoRoute: true,
+      showRoutingBanner: true,
+      smoothTyping: true,
+      isGenerating: false,
+      selectedModel: 'Gemini 3 Flash • Balanced'
+    };
+
+    // =========================================================================
+    // 4. INITIALIZATION & MARKDOWN RENDERING
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      initQuantumParticleCanvas();
+      initCardSpotlightTracking();
+      configureMarked();
+      renderHomeAgentsGrid();
+      runHomeRoutingDemo('Write Python code for an async retry decorator');
+      renderDashboardSidebar();
+      renderOverview();
+      renderAgentsDirectory();
+      renderCapabilitiesGrid();
+      renderConversationsManager();
+      renderArchitectureDiagram();
+      renderTechStackGrid();
+      loadConversationIntoWorkspace(state.activeConversationId);
+      refreshIcons();
+    });
+
+    function initCardSpotlightTracking() {
+      document.addEventListener('mousemove', (e) => {
+        const card = e.target.closest('.card-hover');
+        if (!card) return;
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+        card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+      }, { passive: true });
+    }
+
+    function initQuantumParticleCanvas() {
+      const canvas = document.getElementById('quantum-ambient-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let width = 0;
+      let height = 0;
+      let particles = [];
+      let mouse = { x: -9999, y: -9999 };
+
+      function resize() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+        const count = Math.min(48, Math.max(20, Math.floor((width * height) / 34000)));
+        particles = Array.from({ length: count }, () => ({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          vx: (Math.random() - 0.5) * 0.35,
+          vy: (Math.random() - 0.5) * 0.35,
+          r: Math.random() * 1.6 + 0.8,
+          hue: Math.random() > 0.5 ? '139, 92, 246' : '196, 181, 253'
+        }));
+      }
+
+      window.addEventListener('resize', resize);
+      window.addEventListener('mousemove', e => {
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+      }, { passive: true });
+
+      resize();
+
+      function renderLoop() {
+        ctx.clearRect(0, 0, width, height);
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.x < 0 || p.x > width) p.vx *= -1;
+          if (p.y < 0 || p.y > height) p.vy *= -1;
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${p.hue}, 0.55)`;
+          ctx.fill();
+
+          for (let j = i + 1; j < particles.length; j++) {
+            const p2 = particles[j];
+            const dx = p.x - p2.x;
+            const dy = p.y - p2.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 135) {
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(p2.x, p2.y);
+              ctx.strokeStyle = `rgba(139, 92, 246, ${(1 - dist / 135) * 0.14})`;
+              ctx.lineWidth = 0.8;
+              ctx.stroke();
+            }
+          }
+
+          const mdx = p.x - mouse.x;
+          const mdy = p.y - mouse.y;
+          const mdist = Math.hypot(mdx, mdy);
+          if (mdist < 160) {
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(mouse.x, mouse.y);
+            ctx.strokeStyle = `rgba(196, 181, 253, ${(1 - mdist / 160) * 0.25})`;
+            ctx.lineWidth = 0.9;
+            ctx.stroke();
+          }
+        }
+        requestAnimationFrame(renderLoop);
+      }
+
+      requestAnimationFrame(renderLoop);
+    }
+
+    function configureMarked() {
+      if (!window.marked) return;
+      const renderer = new marked.Renderer();
+      renderer.code = function (codeOrToken, infostring) {
+        const rawCode = typeof codeOrToken === 'object' ? (codeOrToken.text || '') : (codeOrToken || '');
+        const lang = typeof codeOrToken === 'object' ? (codeOrToken.lang || 'code') : (infostring || 'code');
+        const codeId = 'code-' + Math.random().toString(36).slice(2, 9);
+        return `
+          <div class="code-wrapper">
+            <div class="code-header">
+              <span>${escapeHtml(lang || 'code')}</span>
+              <button type="button" onclick="copyCodeBlock('${codeId}')" class="text-[#C4B5FD] hover:text-[#F8F5FF] transition">Copy</button>
+            </div>
+            <pre><code id="${codeId}">${escapeHtml(rawCode)}</code></pre>
+          </div>
+        `;
+      };
+      marked.setOptions({
+        renderer,
+        gfm: true,
+        breaks: true
+      });
+    }
+
+    function renderMarkdown(mdText) {
+      if (!mdText) return '';
+      if (window.marked) {
+        return marked.parse(mdText);
+      }
+      return `<p>${escapeHtml(mdText).replace(/\n/g, '<br>')}</p>`;
+    }
+
+    function copyCodeBlock(codeId) {
+      const el = document.getElementById(codeId);
+      if (!el) return;
+      const ta = document.createElement('textarea');
+      ta.value = el.innerText;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Code snippet copied to clipboard');
+    }
+
+    function refreshIcons() {
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast-notification');
+      document.getElementById('toast-notification-text').textContent = message;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 2400);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    // =========================================================================
+    // 5. NAVIGATION CONTROLLERS
+    // =========================================================================
+    function toggleMobileHomeMenu() {
+      document.getElementById('mobile-home-menu').classList.toggle('hidden');
+    }
+
+    function openDashboard(tabId = 'overview') {
+      const home = document.getElementById('homepage-shell');
+      const dash = document.getElementById('dashboard-shell');
+      home.classList.add('hidden');
+      dash.classList.remove('hidden');
+      dash.classList.remove('animate-section-in');
+      void dash.offsetWidth;
+      dash.classList.add('animate-section-in');
+      switchDashboardTab(tabId);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function returnToHomepage() {
+      const home = document.getElementById('homepage-shell');
+      const dash = document.getElementById('dashboard-shell');
+      dash.classList.add('hidden');
+      home.classList.remove('hidden');
+      home.classList.remove('animate-section-in');
+      void home.offsetWidth;
+      home.classList.add('animate-section-in');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      refreshIcons();
+    }
+
+    function toggleDashboardSidebar(open) {
+      const sidebar = document.getElementById('dashboard-sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      if (open) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    function switchDashboardTab(tabId) {
+      state.activeTab = tabId;
+      toggleDashboardSidebar(false);
+      renderDashboardSidebar();
+
+      document.querySelectorAll('.dashboard-section').forEach(sec => {
+        sec.classList.add('hidden');
+        sec.classList.remove('animate-section-in');
+      });
+      const target = document.getElementById(`sec-${tabId}`);
+      if (target) {
+        target.classList.remove('hidden');
+        void target.offsetWidth;
+        target.classList.add('animate-section-in');
+      }
+
+      const tabMeta = {
+        overview: { title: 'Welcome to Your Intelligent Workspace', sub: 'Overview • Quantum Purple Multi-Agent Command Center' },
+        workspace: { title: 'AI Conversational Workspace', sub: 'Multi-Agent Swarm & Specialist Chat Interface' },
+        agents: { title: 'Specialist AI Agents', sub: 'Five Domain-Tuned Purple Identities' },
+        capabilities: { title: 'Advanced AI Capabilities', sub: 'Multi-Agent Orchestration & Platform Features' },
+        conversations: { title: 'Conversation Management', sub: 'Search, Resume & Organize Session Threads' },
+        architecture: { title: 'System Architecture & Tech Stack', sub: '7-Node Pipeline & Ecosystem Overview' },
+        settings: { title: 'Settings, Security & Responsible AI', sub: 'Workspace Preferences & 8 Governance Pillars' },
+        about: { title: 'About NexaMind AI', sub: 'Project Vision & Core Objectives' }
+      };
+      const meta = tabMeta[tabId] || tabMeta.overview;
+      const headingEl = document.getElementById('topbar-heading');
+      const subEl = document.getElementById('topbar-subtitle');
+      if (headingEl) headingEl.textContent = meta.title;
+      if (subEl) subEl.textContent = meta.sub;
+
+      if (tabId === 'overview') renderOverview();
+      if (tabId === 'conversations') renderConversationsManager();
+      refreshIcons();
+    }
+
+    function renderDashboardSidebar() {
+      const navList = document.getElementById('dashboard-nav-list');
+      if (!navList) return;
+      navList.innerHTML = NAV_ITEMS.map(item => {
+        const active = state.activeTab === item.id;
+        return `
+          <button onclick="switchDashboardTab('${item.id}')" class="w-full px-3 py-2.5 rounded-xl flex items-center gap-3 text-left transition ${
+            active
+              ? 'bg-[#211638] text-[#F8F5FF] border border-[#8B5CF6]/60 shadow-glow-purple font-semibold'
+              : 'text-[#B8AACD] hover:text-[#F8F5FF] hover:bg-[#19112B] border border-transparent'
+          }">
+            <i data-lucide="${item.icon}" class="w-4 h-4 ${active ? 'text-[#C4B5FD]' : 'text-[#827493]'}"></i>
+            <span class="text-xs">${item.label}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function highlightHeroNode(agentName, accentColor) {
+      const badge = document.getElementById('hero-active-node-badge');
+      if (!badge) return;
+      badge.textContent = `${agentName} Focused`;
+      badge.style.color = accentColor;
+      badge.style.borderColor = accentColor;
+      showToast(`${agentName} node inspected`);
+    }
+
+    function setHomeSandboxMode(mode) {
+      state.homeSandboxMode = mode;
+      const autoBtn = document.getElementById('home-sandbox-auto-btn');
+      const manualBtn = document.getElementById('home-sandbox-manual-btn');
+      const selectEl = document.getElementById('home-sandbox-manual-select');
+      if (mode === 'auto') {
+        autoBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#8B5CF6] text-[#F8F5FF] transition';
+        manualBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-[#B8AACD] hover:text-[#F8F5FF] transition';
+        selectEl.classList.add('hidden');
+      } else {
+        manualBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#A855F7] text-[#F8F5FF] transition';
+        autoBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-[#B8AACD] hover:text-[#F8F5FF] transition';
+        selectEl.classList.remove('hidden');
+      }
+      runHomeRoutingDemo(document.getElementById('home-routing-input').value);
+    }
+
+    function classifyIntent(promptText) {
+      const text = promptText.toLowerCase();
+      const rules = [
+        {
+          id: 'coding',
+          keywords: ['python', 'code', 'function', 'debug', 'decorator', 'async', 'api', 'algorithm', 'javascript', 'script', 'bug', 'sql', 'react', 'html', 'css', 'class', 'refactor', 'scraper', 'program', 'implement'],
+          intent: 'Software Development & Code Generation',
+          reason: 'Matched programming terminology and code synthesis keywords.'
+        },
+        {
+          id: 'math',
+          keywords: ['solve', 'equation', 'quadratic', 'math', 'calculate', 'formula', 'algebra', 'statistics', 'bayes', 'variance', 'x^2', 'integral', 'derivative', 'probability', 'matrix', 'theorem', 'complexity', 'memory', 'savings', 'flops'],
+          intent: 'Mathematical & Quantitative Reasoning',
+          reason: 'Detected algebraic notation, formula keywords, or numerical problem-solving.'
+        },
+        {
+          id: 'research',
+          keywords: ['research', 'machine learning', 'outline', 'literature', 'academic', 'summarize', 'attention', 'rag', 'study', 'paper', 'analysis', 'compare', 'briefing', 'quantum computing', 'architecture', 'transformer'],
+          intent: 'Academic Research & Structured Synthesis',
+          reason: 'Detected scholarly exploration, literature synthesis, or topic analysis keywords.'
+        },
+        {
+          id: 'writing',
+          keywords: ['draft', 'email', 'write', 'report', 'documentation', 'grammar', 'proposal', 'stakeholder', 'polish', 'professional', 'essay', 'blog', 'announcement', 'rewrite', 'executive'],
+          intent: 'Professional Writing & Communication',
+          reason: 'Detected business communication, drafting, or editorial refinement intent.'
+        }
+      ];
+
+      const matchedDomains = [];
+      let best = {
+        id: 'general',
+        score: 0,
+        intent: 'General Knowledge & Productivity Guidance',
+        reason: 'Open-ended explanation or everyday productivity request suited for General Assistant.'
+      };
+
+      rules.forEach(rule => {
+        const matched = rule.keywords.filter(kw => text.includes(kw));
+        if (matched.length > 0) {
+          matchedDomains.push({ id: rule.id, score: matched.length, intent: rule.intent });
+        }
+        if (matched.length > best.score) {
+          best = { id: rule.id, score: matched.length, intent: rule.intent, reason: rule.reason };
+        }
+      });
+
+      matchedDomains.sort((a, b) => b.score - a.score);
+      const isMultiDomain = matchedDomains.length >= 2 || (text.includes(' and ') && text.length > 55 && matchedDomains.length >= 1);
+
+      const confidence = best.score === 0 ? '89%' : `${Math.min(99, 90 + best.score * 3)}%`;
+      return {
+        agent: SPECIALIST_AGENTS[best.id],
+        confidence,
+        intent: best.intent,
+        reason: best.reason,
+        matchedDomains,
+        isMultiDomain
+      };
+    }
+
+    function planSwarmPipeline(promptText) {
+      const classification = classifyIntent(promptText);
+      const orderedOrder = ['research', 'math', 'coding', 'writing', 'general'];
+      let selectedIds = classification.matchedDomains.map(d => d.id);
+
+      // Ensure at least 2-3 complementary specialists collaborate in Swarm mode
+      if (selectedIds.length < 2) {
+        const primary = selectedIds[0] || 'research';
+        if (primary === 'coding') selectedIds = ['research', 'coding'];
+        else if (primary === 'math') selectedIds = ['research', 'math'];
+        else if (primary === 'writing') selectedIds = ['research', 'writing'];
+        else selectedIds = ['research', 'coding', 'writing'];
+      }
+
+      // Sort into logical execution order: Research -> Math -> Coding -> Writing -> General
+      selectedIds = [...new Set(selectedIds)].sort((a, b) => orderedOrder.indexOf(a) - orderedOrder.indexOf(b)).slice(0, 3);
+
+      const taskLabels = {
+        research: 'Domain Research & Architectural Synthesis',
+        math: 'Quantitative Modeling & Complexity Verification',
+        coding: 'Clean Code Implementation & Engineering',
+        writing: 'Executive Polish & Structured Delivery',
+        general: 'Strategic Synthesis & Actionable Framing'
+      };
+
+      return selectedIds.map(id => ({
+        agentId: id,
+        task: taskLabels[id] || 'Specialist Analysis'
+      }));
+    }
+
+    function runHomeRoutingDemo(promptText) {
+      const input = document.getElementById('home-routing-input');
+      if (input) input.value = promptText;
+      const query = (promptText || '').trim() || 'Explain a general topic';
+
+      const autoResult = classifyIntent(query);
+      const selectedAgent = state.homeSandboxMode === 'auto'
+        ? autoResult.agent
+        : SPECIALIST_AGENTS[document.getElementById('home-sandbox-manual-select').value];
+
+      const reasonText = state.homeSandboxMode === 'auto'
+        ? autoResult.reason
+        : `Manual Override active — dispatched directly to ${selectedAgent.name}.`;
+
+      const stages = [
+        { num: '01', name: 'USER QUERY', detail: `"${query.slice(0, 32)}${query.length > 32 ? '...' : ''}"`, color: '#B8AACD' },
+        { num: '02', name: 'INTENT ANALYSIS', detail: autoResult.intent, color: '#8B5CF6' },
+        { num: '03', name: 'SPECIALIST SELECTION', detail: `${selectedAgent.name}`, color: selectedAgent.accent },
+        { num: '04', name: 'AGENT INSTRUCTIONS', detail: `Persona: ${selectedAgent.id}_v3`, color: '#A855F7' },
+        { num: '05', name: 'GEMINI INFERENCE', detail: 'Domain reasoning & structure', color: '#C4B5FD' },
+        { num: '06', name: 'FINAL RESPONSE', detail: 'Formatted output ready', color: '#34D399' }
+      ];
+
+      document.getElementById('home-routing-steps').innerHTML = stages.map(s => `
+        <div class="p-3.5 rounded-xl bg-[#090611] border border-[#35244D] flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[10px] font-mono font-bold" style="color:${s.color}">STAGE ${s.num}</span>
+            <span class="w-1.5 h-1.5 rounded-full" style="background:${s.color}"></span>
+          </div>
+          <div class="text-xs font-bold text-[#F8F5FF]">${s.name}</div>
+          <div class="text-[11px] text-[#B8AACD] mt-1 line-clamp-2">${escapeHtml(s.detail)}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('home-routing-result').innerHTML = `
+        <div class="lg:col-span-6 space-y-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-mono text-[#B8AACD]">Selected Specialist:</span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold" style="background:${selectedAgent.badgeBg}; color:${selectedAgent.accent}">
+              ${selectedAgent.name} (${state.homeSandboxMode === 'auto' ? autoResult.confidence : 'Manual'})
+            </span>
+          </div>
+          <div class="text-xs text-[#F8F5FF]"><strong>Detected Intent:</strong> ${autoResult.intent}</div>
+          <p class="text-xs text-[#B8AACD]"><strong>Rationale:</strong> ${reasonText}</p>
+          <button onclick="launchAgentChat('${selectedAgent.id}', '${escapeHtml(query)}')" class="btn-quantum mt-2 px-4 py-2 rounded-xl text-xs font-semibold text-[#F8F5FF] inline-flex items-center gap-1.5 transition">
+            <span>Ask ${selectedAgent.name} Live</span>
+            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+        <div class="lg:col-span-6 p-4 rounded-xl bg-[#19112B]/85 border border-[#35244D] space-y-1.5">
+          <div class="flex items-center justify-between text-[10px] font-mono text-[#B8AACD]">
+            <span>SPECIALIST SYSTEM PERSONA</span>
+            <span style="color:${selectedAgent.accent}">${selectedAgent.name}</span>
+          </div>
+          <p class="text-xs text-[#DDD6FE] leading-relaxed">${escapeHtml(selectedAgent.systemInstruction)}</p>
+        </div>
+      `;
+      refreshIcons();
+    }
+
+    function renderHomeAgentsGrid() {
+      const grid = document.getElementById('home-agents-grid');
+      grid.innerHTML = Object.values(SPECIALIST_AGENTS).map((agent, idx) => `
+        <div class="stagger-card rounded-2xl p-5 card-hover flex flex-col justify-between border" style="animation-delay:${idx * 75}ms; background:${agent.cardGradient}; border-color:${agent.borderCol}">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <div class="p-2.5 rounded-xl" style="background:${agent.badgeBg}; color:${agent.accent}">
+                <i data-lucide="${agent.icon}" class="w-5 h-5"></i>
+              </div>
+              <span class="text-[10px] font-mono uppercase px-2.5 py-0.5 rounded-full border" style="border-color:${agent.borderCol}; color:${agent.accent}">
+                Specialist
+              </span>
+            </div>
+            <h3 class="text-base font-bold text-[#F8F5FF]">${agent.name}</h3>
+            <p class="text-[11px] font-mono mt-0.5" style="color:${agent.accent}">${agent.role}</p>
+            <p class="text-xs text-[#B8AACD] mt-2 leading-relaxed">${agent.description}</p>
+            <div class="flex flex-wrap gap-1.5 mt-3">
+              ${agent.capabilities.map(c => `<span class="text-[10px] font-mono px-2 py-0.5 rounded bg-[#090611]/90 border border-[#35244D] text-[#B8AACD]">${c}</span>`).join('')}
+            </div>
+          </div>
+          <div class="mt-5 pt-3 border-t border-[#35244D] flex items-center justify-between gap-2">
+            <button onclick="selectDirectoryAgentAndOpen('${agent.id}')" class="text-xs font-semibold text-[#B8AACD] hover:text-[#F8F5FF] transition">
+              Inspect Profile
+            </button>
+            <button onclick="launchAgentChat('${agent.id}', '${escapeHtml(agent.examples[0])}')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-[#090611] transition" style="background:${agent.accent}">
+              Start Chat →
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 7. DASHBOARD OVERVIEW & QUICK ASK
+    // =========================================================================
+    function launchSwarmPreset(promptText) {
+      openDashboard('workspace');
+      const newId = 'conv-' + Date.now();
+      state.conversations.unshift({
+        id: newId,
+        title: 'Swarm: ' + promptText.slice(0, 32) + '...',
+        agentId: 'research',
+        routingMode: 'swarm',
+        messages: []
+      });
+      state.activeConversationId = newId;
+      state.routingMode = 'swarm';
+      loadConversationIntoWorkspace(newId);
+      processUserMessage(promptText);
+    }
+
+    function handleDashboardQuickAsk(e) {
+      e.preventDefault();
+      const input = document.getElementById('dashboard-quick-input');
+      const query = input.value.trim();
+      if (!query) return;
+      input.value = '';
+
+      openDashboard('workspace');
+      const newId = 'conv-' + Date.now();
+      const classification = classifyIntent(query);
+      const targetMode = classification.isMultiDomain ? 'swarm' : 'auto';
+
+      state.conversations.unshift({
+        id: newId,
+        title: query.slice(0, 38) + (query.length > 38 ? '...' : ''),
+        agentId: classification.agent.id,
+        routingMode: targetMode,
+        messages: []
+      });
+
+      state.activeConversationId = newId;
+      state.routingMode = targetMode;
+      state.manualAgentId = classification.agent.id;
+      loadConversationIntoWorkspace(newId);
+      processUserMessage(query);
+    }
+
+    function renderOverview() {
+      const activeConv = state.conversations.find(c => c.id === state.activeConversationId) || state.conversations[0];
+      const totalMsgs = state.conversations.reduce((acc, c) => acc + c.messages.length, 0);
+
+      document.getElementById('metric-active-convo-title').textContent = activeConv ? activeConv.title : 'Ready for new thread';
+      document.getElementById('metric-total-convos').textContent = `${state.conversations.length} Thread${state.conversations.length === 1 ? '' : 's'}`;
+      document.getElementById('metric-selected-model').textContent = state.selectedModel.split('•')[0].trim();
+      document.getElementById('metric-routing-mode').textContent = state.defaultAutoRoute ? 'Auto-Route' : 'Manual Mode';
+      document.getElementById('sidebar-routing-pill').textContent = state.defaultAutoRoute ? 'Auto-Route Active' : 'Manual Mode';
+      document.getElementById('overview-total-messages').textContent = totalMsgs;
+
+      // 5 Specialist Cards
+      document.getElementById('overview-agents-grid').innerHTML = Object.values(SPECIALIST_AGENTS).map((agent, idx) => `
+        <div class="stagger-card rounded-2xl p-4 card-hover flex flex-col justify-between border" style="animation-delay:${idx * 65}ms; background:${agent.cardGradient}; border-color:${agent.borderCol}">
+          <div>
+            <div class="flex items-center justify-between mb-2.5">
+              <div class="p-2 rounded-lg" style="background:${agent.badgeBg}; color:${agent.accent}">
+                <i data-lucide="${agent.icon}" class="w-4 h-4"></i>
+              </div>
+              <span class="w-2 h-2 rounded-full animate-pulse" style="background:${agent.accent}"></span>
+            </div>
+            <h3 class="text-sm font-bold text-[#F8F5FF]">${agent.name}</h3>
+            <p class="text-[11px] text-[#B8AACD] mt-1 line-clamp-2">${agent.role}</p>
+          </div>
+          <button onclick="launchAgentChat('${agent.id}')" class="mt-3 w-full py-1.5 rounded-lg bg-[#090611]/90 hover:bg-[#211638] border border-[#35244D] text-xs font-semibold text-[#F8F5FF] transition">
+            Start Chat
+          </button>
+        </div>
+      `).join('');
+
+      // Recent Conversations
+      document.getElementById('overview-recent-convos').innerHTML = state.conversations.length === 0
+        ? `<div class="p-4 rounded-xl bg-[#090611] border border-[#35244D] text-xs text-[#827493]">No active threads yet. Click "+ New Conversation" to start chatting.</div>`
+        : state.conversations.slice(0, 4).map(conv => {
+            const agent = SPECIALIST_AGENTS[conv.agentId] || SPECIALIST_AGENTS.general;
+            return `
+              <button onclick="openConversationById('${conv.id}')" class="w-full p-3 rounded-xl bg-[#090611] hover:border-[#8B5CF6] border border-[#35244D] flex items-center justify-between gap-3 text-left transition">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-bold text-[#F8F5FF] truncate">${escapeHtml(conv.title)}</span>
+                  </div>
+                  <div class="text-[11px] text-[#B8AACD] mt-0.5">${agent.name} • ${conv.messages.length} messages</div>
+                </div>
+                <span class="text-xs font-semibold text-[#C4B5FD] shrink-0">Resume →</span>
+              </button>
+            `;
+          }).join('');
+
+      // Activity Overview Bars
+      const totalThreads = Math.max(1, state.conversations.length);
+      document.getElementById('overview-productivity-bars').innerHTML = Object.values(SPECIALIST_AGENTS).map(agent => {
+        const count = state.conversations.filter(c => c.agentId === agent.id).length;
+        const pct = state.conversations.length === 0 ? 0 : Math.round((count / totalThreads) * 100);
+        return `
+          <div>
+            <div class="flex justify-between mb-1">
+              <span class="text-[#F8F5FF]">${agent.name}</span>
+              <span class="font-mono" style="color:${agent.accent}">${count} thread${count === 1 ? '' : 's'} (${pct}%)</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-[#090611] overflow-hidden">
+              <div class="h-full rounded-full transition-all duration-300" style="width:${pct}%; background:${agent.accent}"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 8. SPECIALIST AGENTS DIRECTORY
+    // =========================================================================
+    function renderAgentsDirectory() {
+      document.getElementById('agents-directory-grid').innerHTML = Object.values(SPECIALIST_AGENTS).map(agent => {
+        const isSelected = state.selectedDirectoryAgent === agent.id;
+        return `
+          <div class="rounded-2xl p-6 flex flex-col justify-between transition-all border ${isSelected ? 'ring-2 ring-[#C4B5FD]' : ''}" style="background:${agent.cardGradient}; border-color:${agent.borderCol}">
+            <div class="space-y-4">
+              <div class="flex items-center gap-3">
+                <div class="p-3 rounded-xl" style="background:${agent.badgeBg}; color:${agent.accent}">
+                  <i data-lucide="${agent.icon}" class="w-6 h-6"></i>
+                </div>
+                <div>
+                  <h3 class="text-base font-bold text-[#F8F5FF]">${agent.name}</h3>
+                  <p class="text-xs font-mono" style="color:${agent.accent}">${agent.role}</p>
+                </div>
+              </div>
+
+              <p class="text-xs sm:text-sm text-[#B8AACD] leading-relaxed">${agent.description}</p>
+
+              <div>
+                <div class="text-[10px] font-mono uppercase tracking-wider text-[#827493] mb-2">Core Capabilities</div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${agent.capabilities.map(cap => `<span class="px-2.5 py-1 rounded-lg bg-[#090611]/90 border border-[#35244D] text-xs text-[#F8F5FF]">${cap}</span>`).join('')}
+                </div>
+              </div>
+
+              <div>
+                <div class="text-[10px] font-mono uppercase tracking-wider text-[#827493] mb-2">Example Prompts</div>
+                <div class="space-y-1.5">
+                  ${agent.examples.map(ex => `
+                    <button onclick="launchAgentChat('${agent.id}', '${escapeHtml(ex)}')" class="w-full text-left p-2.5 rounded-xl bg-[#090611]/90 hover:border-[#A855F7] border border-[#35244D] text-xs text-[#B8AACD] hover:text-[#F8F5FF] transition line-clamp-2">
+                      “${escapeHtml(ex)}”
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-[#35244D] grid grid-cols-2 gap-2.5">
+              <button onclick="selectDirectoryAgent('${agent.id}')" class="py-2.5 px-3 rounded-xl bg-[#090611] hover:bg-[#211638] border border-[#35244D] text-xs font-semibold text-[#F8F5FF] transition">
+                ${isSelected ? '✓ Selected' : 'Select Agent'}
+              </button>
+              <button onclick="launchAgentChat('${agent.id}')" class="py-2.5 px-3 rounded-xl text-xs font-bold text-[#090611] transition" style="background:${agent.accent}">
+                Start Chat →
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      refreshIcons();
+    }
+
+    function selectDirectoryAgent(agentId) {
+      state.selectedDirectoryAgent = agentId;
+      state.manualAgentId = agentId;
+      document.getElementById('directory-selected-agent').textContent = SPECIALIST_AGENTS[agentId].name;
+      renderAgentsDirectory();
+      showToast(`Active specialist set to ${SPECIALIST_AGENTS[agentId].name}`);
+    }
+
+    function selectDirectoryAgentAndOpen(agentId) {
+      openDashboard('agents');
+      selectDirectoryAgent(agentId);
+    }
+
+    // =========================================================================
+    // 9. FLUENT MULTI-TURN AI CHAT WORKSPACE (GEMINI API POWERED)
+    // =========================================================================
+    function launchAgentChat(agentId, prefillPrompt = '') {
+      openDashboard('workspace');
+      const newId = 'conv-' + Date.now();
+      const agent = SPECIALIST_AGENTS[agentId] || SPECIALIST_AGENTS.general;
+
+      state.conversations.unshift({
+        id: newId,
+        title: prefillPrompt ? prefillPrompt.slice(0, 38) + (prefillPrompt.length > 38 ? '...' : '') : `${agent.name} Session`,
+        agentId: agent.id,
+        routingMode: 'manual',
+        messages: []
+      });
+
+      state.activeConversationId = newId;
+      state.routingMode = 'manual';
+      state.manualAgentId = agent.id;
+      loadConversationIntoWorkspace(newId);
+
+      if (prefillPrompt) {
+        processUserMessage(prefillPrompt);
+      }
+    }
+
+    function startNewConversation(forceMode = null) {
+      openDashboard('workspace');
+      const mode = forceMode || (state.defaultAutoRoute ? 'auto' : 'manual');
+      const newId = 'conv-' + Date.now();
+      state.conversations.unshift({
+        id: newId,
+        title: 'New AI Conversation',
+        agentId: state.manualAgentId,
+        routingMode: mode,
+        messages: []
+      });
+      state.activeConversationId = newId;
+      state.routingMode = mode;
+      loadConversationIntoWorkspace(newId);
+      showToast('Started new conversation');
+    }
+
+    function openConversationById(convId) {
+      openDashboard('workspace');
+      state.activeConversationId = convId;
+      loadConversationIntoWorkspace(convId);
+    }
+
+    function renderWorkspaceThreadList() {
+      document.getElementById('workspace-thread-list').innerHTML = state.conversations.map(conv => {
+        const active = conv.id === state.activeConversationId;
+        const agent = SPECIALIST_AGENTS[conv.agentId] || SPECIALIST_AGENTS.general;
+        return `
+          <button onclick="loadConversationIntoWorkspace('${conv.id}')" class="w-full p-2.5 rounded-xl text-left transition border ${
+            active
+              ? 'bg-[#211638] border-[#8B5CF6]/70 text-[#F8F5FF]'
+              : 'bg-[#090611]/80 hover:bg-[#19112B] border-transparent text-[#B8AACD]'
+          }">
+            <div class="flex items-center justify-between gap-1.5">
+              <span class="text-xs font-semibold truncate">${escapeHtml(conv.title)}</span>
+            </div>
+            <div class="flex items-center gap-1.5 mt-1 text-[10px] font-mono">
+              <span class="w-1.5 h-1.5 rounded-full" style="background:${agent.accent}"></span>
+              <span class="truncate">${agent.name}</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function loadConversationIntoWorkspace(convId) {
+      const conv = state.conversations.find(c => c.id === convId) || state.conversations[0];
+      if (!conv) return;
+
+      state.activeConversationId = conv.id;
+      state.routingMode = conv.routingMode;
+      state.manualAgentId = conv.agentId;
+
+      renderWorkspaceThreadList();
+      const agent = SPECIALIST_AGENTS[conv.agentId] || SPECIALIST_AGENTS.general;
+      document.getElementById('chat-thread-title').textContent = conv.title;
+
+      syncRoutingControlUI();
+      renderChatMessages(conv);
+      renderSuggestedPrompts(agent);
+      refreshIcons();
+    }
+
+    function setChatRoutingMode(mode) {
+      state.routingMode = mode;
+      const conv = state.conversations.find(c => c.id === state.activeConversationId);
+      if (conv) conv.routingMode = mode;
+      syncRoutingControlUI();
+      const labels = {
+        auto: 'Auto-Orchestrate enabled (single specialist or dynamic swarm)',
+        swarm: 'Multi-Agent Swarm enabled (collaborative multi-specialist pipeline)',
+        manual: `Manual Specialist locked: ${SPECIALIST_AGENTS[state.manualAgentId].name}`
+      };
+      showToast(labels[mode] || 'Routing updated');
+    }
+
+    function onManualAgentChange(agentId) {
+      state.manualAgentId = agentId;
+      state.routingMode = 'manual';
+      const conv = state.conversations.find(c => c.id === state.activeConversationId);
+      if (conv) {
+        conv.agentId = agentId;
+        conv.routingMode = 'manual';
+      }
+      syncRoutingControlUI();
+      renderSuggestedPrompts(SPECIALIST_AGENTS[agentId]);
+      renderWorkspaceThreadList();
+    }
+
+    function syncRoutingControlUI() {
+      const btnAuto = document.getElementById('btn-route-auto');
+      const btnSwarm = document.getElementById('btn-route-swarm');
+      const btnManual = document.getElementById('btn-route-manual');
+      const select = document.getElementById('manual-agent-select');
+      const subtitle = document.getElementById('chat-routing-subtitle');
+      const agentPill = document.getElementById('chat-agent-pill');
+      const agent = SPECIALIST_AGENTS[state.manualAgentId] || SPECIALIST_AGENTS.general;
+
+      select.value = state.manualAgentId;
+      document.getElementById('chat-active-agent-dot').style.backgroundColor =
+        state.routingMode === 'swarm' ? '#C4B5FD' : agent.accent;
+
+      const baseClass = 'px-2.5 py-1 rounded-lg font-semibold text-[#B8AACD] hover:text-[#F8F5FF] transition';
+      btnAuto.className = baseClass;
+      btnSwarm.className = baseClass + ' flex items-center gap-1';
+      btnManual.className = baseClass;
+
+      if (state.routingMode === 'swarm') {
+        btnSwarm.className = 'px-2.5 py-1 rounded-lg font-semibold bg-gradient-to-r from-[#8B5CF6] to-[#A855F7] text-[#F8F5FF] shadow-glow-purple transition flex items-center gap-1';
+        agentPill.textContent = 'Multi-Agent Swarm';
+        agentPill.style.color = '#DDD6FE';
+        agentPill.style.borderColor = 'rgba(196, 181, 253, 0.55)';
+        subtitle.textContent = 'Collaborative Swarm Mode • Multiple specialists execute & synthesize sequentially';
+      } else if (state.routingMode === 'auto') {
+        btnAuto.className = 'px-2.5 py-1 rounded-lg font-semibold bg-[#8B5CF6] text-[#F8F5FF] transition';
+        agentPill.textContent = agent.name;
+        agentPill.style.color = agent.accent;
+        agentPill.style.borderColor = agent.borderCol;
+        subtitle.textContent = 'Auto-Orchestrate Mode • Routes to single specialist or multi-agent swarm';
+      } else {
+        btnManual.className = 'px-2.5 py-1 rounded-lg font-semibold bg-[#A855F7] text-[#F8F5FF] transition';
+        agentPill.textContent = agent.name;
+        agentPill.style.color = agent.accent;
+        agentPill.style.borderColor = agent.borderCol;
+        subtitle.textContent = `Manual Routing Mode • Locked to ${agent.name}`;
+      }
+    }
+
+    function renderSuggestedPrompts(agent) {
+      document.getElementById('chat-suggested-prompts').innerHTML = agent.examples.map(prompt => `
+        <button type="button" onclick="useSuggestedPrompt('${escapeHtml(prompt)}')" class="px-3 py-1 rounded-lg bg-[#19112B] hover:border-[#A855F7] border border-[#35244D] text-[11px] text-[#DDD6FE] whitespace-nowrap transition">
+          ${escapeHtml(prompt)}
+        </button>
+      `).join('');
+    }
+
+    function useSuggestedPrompt(promptText) {
+      if (state.isGenerating) return;
+      processUserMessage(promptText);
+    }
+
+    function renderChatMessages(conv) {
+      const container = document.getElementById('chat-messages-container');
+
+      if (!conv.messages || conv.messages.length === 0) {
+        const agent = SPECIALIST_AGENTS[state.manualAgentId] || SPECIALIST_AGENTS.general;
+        container.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center max-w-md mx-auto py-12 space-y-4">
+            <div class="p-4 rounded-2xl" style="background:${agent.badgeBg}; color:${agent.accent}">
+              <i data-lucide="${agent.icon}" class="w-7 h-7"></i>
+            </div>
+            <h3 class="text-base font-bold text-[#F8F5FF]">${state.routingMode === 'auto' ? 'Quantum Neural Router Ready' : `${agent.name} Ready`}</h3>
+            <p class="text-xs text-[#B8AACD] leading-relaxed">
+              Ask any question below. Multi-turn memory is active so you can ask natural follow-ups, iterate on code, or explore ideas seamlessly.
+            </p>
+            <div class="flex flex-wrap justify-center gap-2 pt-1">
+              ${agent.examples.slice(0, 2).map(ex => `
+                <button onclick="useSuggestedPrompt('${escapeHtml(ex)}')" class="px-3 py-1.5 rounded-xl bg-[#19112B] hover:border-[#A855F7] border border-[#35244D] text-xs text-[#DDD6FE] transition">
+                  “${escapeHtml(ex)}”
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+        refreshIcons();
+        return;
+      }
+
+      container.innerHTML = conv.messages.map((msg, idx) => {
+        if (msg.role === 'user') {
+          return `
+            <div class="chat-msg-enter flex justify-end">
+              <div class="max-w-[85%] sm:max-w-[75%] rounded-2xl rounded-tr-sm bg-gradient-to-r from-[#8B5CF6] to-[#A855F7] text-[#F8F5FF] px-4 py-3 text-sm shadow-glow-purple">
+                <p class="leading-relaxed whitespace-pre-wrap">${escapeHtml(msg.text)}</p>
+              </div>
+            </div>
+          `;
+        }
+
+        const agent = SPECIALIST_AGENTS[msg.agentId] || SPECIALIST_AGENTS.general;
+        const msgDomId = `assistant-msg-${idx}`;
+        const renderedBody = msg.rawText ? renderMarkdown(msg.rawText) : (msg.html || '');
+
+        // Render Multi-Agent Swarm Execution Pipeline card if present
+        let swarmPipelineHtml = '';
+        if (msg.swarmPipeline && msg.swarmPipeline.length > 0) {
+          const stepsHtml = msg.swarmPipeline.map((step, sIdx) => {
+            const sAgent = SPECIALIST_AGENTS[step.agentId] || SPECIALIST_AGENTS.general;
+            const statusIcon = step.status === 'completed'
+              ? `<span class="text-[#34D399] font-mono text-[10px]">✓ ${step.duration || 'Done'}</span>`
+              : step.status === 'active'
+                ? `<span class="text-[#C4B5FD] font-mono text-[10px] animate-pulse">● Executing...</span>`
+                : `<span class="text-[#827493] font-mono text-[10px]">○ Queued</span>`;
+
+            return `
+              <div class="p-3 rounded-xl bg-[#090611]/90 border ${step.status === 'active' ? 'border-[#A855F7] shadow-glow-purple' : 'border-[#35244D]'} space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <span class="w-4 h-4 rounded-full text-[10px] font-mono flex items-center justify-center font-bold" style="background:${sAgent.badgeBg}; color:${sAgent.accent}">${sIdx + 1}</span>
+                    <span class="text-xs font-bold" style="color:${sAgent.accent}">${sAgent.name}</span>
+                    <span class="text-[11px] text-[#B8AACD] hidden sm:inline">• ${escapeHtml(step.task)}</span>
+                  </div>
+                  ${statusIcon}
+                </div>
+                ${step.output ? `<div class="text-xs text-[#DDD6FE]/90 pl-6 leading-relaxed border-l border-[#35244D]">${renderMarkdown(step.output)}</div>` : ''}
+              </div>
+            `;
+          }).join('');
+
+          swarmPipelineHtml = `
+            <details open class="rounded-xl bg-[#100B1D] border border-[#8B5CF6]/40 overflow-hidden">
+              <summary class="px-3.5 py-2.5 cursor-pointer select-none flex items-center justify-between text-xs font-semibold text-[#DDD6FE] hover:bg-[#19112B] transition">
+                <span class="flex items-center gap-2">
+                  <i data-lucide="network" class="w-3.5 h-3.5 text-[#C4B5FD]"></i>
+                  <span>Multi-Agent Execution Pipeline (${msg.swarmPipeline.length} Specialists Collaborating)</span>
+                </span>
+                <span class="text-[10px] font-mono text-[#B8AACD]">Handoff Trace ▾</span>
+              </summary>
+              <div class="p-3 pt-1 space-y-2 border-t border-[#35244D]/70">
+                ${stepsHtml}
+              </div>
+            </details>
+          `;
+        }
+
+        const followUpsHtml = (msg.followUps && msg.followUps.length > 0 && idx === conv.messages.length - 1 && !state.isGenerating)
+          ? `
+            <div class="pt-2.5 flex flex-wrap items-center gap-1.5">
+              <span class="text-[10px] font-mono text-[#827493] mr-1">Follow up:</span>
+              ${msg.followUps.map(fu => `
+                <button onclick="useSuggestedPrompt('${escapeHtml(fu)}')" class="px-2.5 py-1 rounded-lg bg-[#090611] hover:border-[#8B5CF6] border border-[#35244D] text-[11px] text-[#DDD6FE] transition">
+                  ${escapeHtml(fu)}
+                </button>
+              `).join('')}
+            </div>
+          `
+          : '';
+
+        const headerBadgeTitle = msg.isSwarm ? 'NexaMind Swarm Orchestrator' : agent.name;
+        const headerBadgeColor = msg.isSwarm ? '#DDD6FE' : agent.accent;
+
+        return `
+          <div class="chat-msg-enter flex items-start gap-3">
+            <div class="p-2 rounded-xl shrink-0 mt-0.5" style="background:${msg.isSwarm ? 'rgba(139, 92, 246, 0.22)' : agent.badgeBg}; color:${headerBadgeColor}">
+              <i data-lucide="${msg.isSwarm ? 'network' : agent.icon}" class="w-4 h-4"></i>
+            </div>
+            <div class="flex-1 min-w-0 bg-[#19112B] border border-[#35244D] rounded-2xl rounded-tl-sm p-4 space-y-3 shadow-soft-purple">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#35244D]">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold" style="color:${headerBadgeColor}">${headerBadgeTitle}</span>
+                  <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-[#211638] border border-[#35244D] text-[#DDD6FE]">
+                    ${msg.confidence || '96%'}
+                  </span>
+                </div>
+                <div class="flex items-center gap-3">
+                  <button onclick="regenerateLastResponse()" class="text-[11px] font-mono text-[#B8AACD] hover:text-[#F8F5FF] flex items-center gap-1 transition" title="Regenerate response">
+                    <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+                    <span class="hidden sm:inline">Regenerate</span>
+                  </button>
+                  <button onclick="copyAssistantMessage('${msgDomId}')" class="text-[11px] font-mono text-[#C4B5FD] hover:text-[#DDD6FE] flex items-center gap-1 transition">
+                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                    <span>Copy</span>
+                  </button>
+                </div>
+              </div>
+              ${swarmPipelineHtml}
+              <div id="${msgDomId}" class="assistant-prose text-sm">
+                ${renderedBody}
+              </div>
+              ${followUpsHtml}
+              <div class="pt-2 border-t border-[#35244D]/70 flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono text-[#827493]">
+                <span>${escapeHtml(msg.reason || 'Domain matched')}</span>
+                <span class="text-[#C4B5FD]">Gemini 3 Flash</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.scrollTop = container.scrollHeight;
+      refreshIcons();
+    }
+
+    function handleChatKeydown(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        handleChatSubmit(e);
+      }
+    }
+
+    function handleChatSubmit(e) {
+      e.preventDefault();
+      if (state.isGenerating) return;
+      const input = document.getElementById('chat-input-box');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      processUserMessage(text);
+    }
+
+    function regenerateLastResponse() {
+      if (state.isGenerating) return;
+      const conv = state.conversations.find(c => c.id === state.activeConversationId);
+      if (!conv || conv.messages.length < 2) return;
+      if (conv.messages[conv.messages.length - 1].role === 'assistant') {
+        conv.messages.pop();
+      }
+      const lastUserMsg = conv.messages.pop();
+      if (lastUserMsg && lastUserMsg.role === 'user') {
+        processUserMessage(lastUserMsg.text);
+      }
+    }
+
+    async function callGeminiWithRetry(payload, maxRetries = 3) {
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        try {
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+          const result = await response.json();
+          const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (text) return text;
+          throw new Error('Empty response candidate');
+        } catch (err) {
+          if (attempt === maxRetries) throw err;
+          await new Promise(res => setTimeout(res, 1000 * Math.pow(2, attempt)));
+        }
+      }
+    }
+
+    function buildSmartFollowUps(agentId, userText) {
+      const lower = userText.toLowerCase();
+      if (agentId === 'coding') {
+        return ['Optimize this for better performance', 'Add error handling and unit tests', 'Explain how this works line by line'];
+      }
+      if (agentId === 'research') {
+        return ['Summarize the key takeaways into 3 bullet points', 'What are the main limitations or trade-offs?', 'Provide a real-world case study'];
+      }
+      if (agentId === 'math') {
+        return ['Verify this result with an alternative method', 'Walk through a similar practice problem', 'Explain the intuition behind this formula'];
+      }
+      if (agentId === 'writing') {
+        return ['Make this more concise and executive-ready', 'Adapt this for a different audience', 'Suggest 3 alternative headlines'];
+      }
+      if (lower.includes('plan') || lower.includes('schedule')) {
+        return ['Break this down into daily action items', 'What tools would help automate this?'];
+      }
+      return ['Go deeper into the key concepts', 'Give me a practical real-world example', 'Summarize this in a quick checklist'];
+    }
+
+    async function processUserMessage(userText) {
+      const conv = state.conversations.find(c => c.id === state.activeConversationId);
+      if (!conv) return;
+
+      state.isGenerating = true;
+      const sendBtn = document.getElementById('chat-send-btn');
+      if (sendBtn) sendBtn.disabled = true;
+
+      if (conv.messages.length === 0) {
+        conv.title = userText.slice(0, 40) + (userText.length > 40 ? '...' : '');
+        document.getElementById('chat-thread-title').textContent = conv.title;
+      }
+
+      conv.messages.push({ role: 'user', text: userText });
+      renderChatMessages(conv);
+
+      const classification = classifyIntent(userText);
+      const shouldRunSwarm = state.routingMode === 'swarm' || (state.routingMode === 'auto' && classification.isMultiDomain);
+
+      if (shouldRunSwarm) {
+        await executeMultiAgentSwarm(conv, userText);
+        state.isGenerating = false;
+        if (sendBtn) sendBtn.disabled = false;
+        renderChatMessages(conv);
+        return;
+      }
+
+      // Single-Agent Specialist Execution
+      const isFollowUp = conv.messages.length > 2 && classification.agent.id === 'general' && userText.split(' ').length <= 10;
+      const chosenAgent = state.routingMode === 'manual'
+        ? SPECIALIST_AGENTS[state.manualAgentId]
+        : (isFollowUp ? SPECIALIST_AGENTS[conv.agentId] : classification.agent);
+
+      conv.agentId = chosenAgent.id;
+      state.manualAgentId = chosenAgent.id;
+      syncRoutingControlUI();
+      renderWorkspaceThreadList();
+      renderSuggestedPrompts(chosenAgent);
+
+      document.getElementById('chat-routing-trace').textContent =
+        `Active Flow: USER QUERY → ${chosenAgent.name.toUpperCase()} → GEMINI 3 FLASH INFERENCE...`;
+
+      // Show animated typing indicator
+      const container = document.getElementById('chat-messages-container');
+      const loader = document.createElement('div');
+      loader.className = 'flex items-center gap-3';
+      loader.innerHTML = `
+        <div class="p-2 rounded-xl" style="background:${chosenAgent.badgeBg}; color:${chosenAgent.accent}">
+          <i data-lucide="${chosenAgent.icon}" class="w-4 h-4"></i>
+        </div>
+        <div class="bg-[#19112B] border border-[#35244D] rounded-2xl px-4 py-3 text-xs font-mono text-[#B8AACD] flex items-center gap-3">
+          <div class="flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#C4B5FD] typing-dot"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-[#C4B5FD] typing-dot"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-[#C4B5FD] typing-dot"></span>
+          </div>
+          <span><strong style="color:${chosenAgent.accent}">${chosenAgent.name}</strong> is thinking...</span>
+        </div>
+      `;
+      container.appendChild(loader);
+      container.scrollTop = container.scrollHeight;
+      refreshIcons();
+
+      const contents = conv.messages.map(m => ({
+        role: m.role === 'user' ? 'user' : 'model',
+        parts: [{ text: m.role === 'user' ? m.text : (m.rawText || '') }]
+      }));
+
+      const tempMap = {
+        'Gemini 3 Flash • Balanced': 0.7,
+        'Gemini 3 Flash • Precise': 0.25,
+        'Gemini 3 Flash • Creative': 1.0
+      };
+
+      const payload = {
+        contents,
+        systemInstruction: {
+          parts: [{
+            text: `${chosenAgent.systemInstruction} Maintain natural multi-turn conversational continuity with prior messages in the thread. Format your response cleanly with Markdown.`
+          }]
+        },
+        generationConfig: {
+          temperature: tempMap[state.selectedModel] ?? 0.7
+        }
+      };
+
+      try {
+        const replyMarkdown = await callGeminiWithRetry(payload);
+        const routingReason = state.routingMode === 'manual'
+          ? `Manually routed to ${chosenAgent.name}`
+          : (isFollowUp ? `Continued multi-turn context with ${chosenAgent.name}` : classification.reason);
+
+        const newMsg = {
+          role: 'assistant',
+          agentId: chosenAgent.id,
+          confidence: state.routingMode === 'auto' ? classification.confidence : 'Manual Selection',
+          reason: routingReason,
+          rawText: state.smoothTyping ? '' : replyMarkdown,
+          followUps: buildSmartFollowUps(chosenAgent.id, userText)
+        };
+
+        conv.messages.push(newMsg);
+        document.getElementById('chat-routing-trace').textContent =
+          `Completed: USER QUERY → ${chosenAgent.name} → RESPONSE DELIVERED`;
+
+        if (state.smoothTyping) {
+          await streamTextReveal(conv, newMsg, replyMarkdown);
+        } else {
+          renderChatMessages(conv);
+        }
+      } catch (err) {
+        const fallbackText = buildFallbackMarkdown(chosenAgent.id, userText);
+        conv.messages.push({
+          role: 'assistant',
+          agentId: chosenAgent.id,
+          confidence: state.routingMode === 'auto' ? classification.confidence : 'Manual Selection',
+          reason: state.routingMode === 'auto' ? classification.reason : `Manually routed to ${chosenAgent.name}`,
+          rawText: fallbackText,
+          followUps: buildSmartFollowUps(chosenAgent.id, userText)
+        });
+        renderChatMessages(conv);
+      } finally {
+        state.isGenerating = false;
+        if (sendBtn) sendBtn.disabled = false;
+      }
+    }
+
+    async function executeMultiAgentSwarm(conv, userText) {
+      const plan = planSwarmPipeline(userText);
+      const pipelineSteps = plan.map(p => ({
+        agentId: p.agentId,
+        task: p.task,
+        status: 'queued',
+        duration: '',
+        output: ''
+      }));
+
+      const swarmMsg = {
+        role: 'assistant',
+        agentId: plan[plan.length - 1].agentId,
+        isSwarm: true,
+        confidence: `Swarm • ${plan.length} Specialists`,
+        reason: `Orchestrated sequence: ${plan.map(p => SPECIALIST_AGENTS[p.agentId].name).join(' → ')}`,
+        swarmPipeline: pipelineSteps,
+        rawText: '_Specialists are collaborating on your request..._',
+        followUps: []
+      };
+
+      conv.agentId = swarmMsg.agentId;
+      conv.messages.push(swarmMsg);
+      renderWorkspaceThreadList();
+      renderChatMessages(conv);
+
+      const priorFindings = [];
+
+      // Step 1..N: Execute each specialist sequentially, passing prior handoff context
+      for (let i = 0; i < pipelineSteps.length; i++) {
+        const step = pipelineSteps[i];
+        const specialist = SPECIALIST_AGENTS[step.agentId];
+        step.status = 'active';
+        document.getElementById('chat-routing-trace').textContent =
+          `Swarm Step ${i + 1}/${pipelineSteps.length}: ${specialist.name.toUpperCase()} EXECUTING...`;
+        renderChatMessages(conv);
+
+        const t0 = performance.now();
+        const handoffContext = priorFindings.length > 0
+          ? `\n\nContext from earlier specialists in the pipeline:\n${priorFindings.join('\n\n')}`
+          : '';
+
+        const stepPayload = {
+          contents: [{
+            role: 'user',
+            parts: [{
+              text: `User Request: "${userText}"\n\nYour assigned role in this Multi-Agent Swarm: ${step.task}.\nProvide a concise, high-signal specialist contribution (3-6 sentences or a focused snippet) focused strictly on your domain expertise so the next agent and final synthesizer can build on it.${handoffContext}`
+            }]
+          }],
+          systemInstruction: {
+            parts: [{ text: specialist.systemInstruction }]
+          },
+          generationConfig: { temperature: 0.45 }
+        };
+
+        try {
+          const stepOutput = await callGeminiWithRetry(stepPayload, 2);
+          step.output = stepOutput.trim();
+        } catch (e) {
+          step.output = buildFallbackMarkdown(specialist.id, userText).split('\n').slice(0, 5).join('\n');
+        }
+
+        const elapsed = ((performance.now() - t0) / 1000).toFixed(1) + 's';
+        step.duration = elapsed;
+        step.status = 'completed';
+        priorFindings.push(`[${specialist.name} — ${step.task}]:\n${step.output}`);
+        renderChatMessages(conv);
+      }
+
+      // Final Step: Executive Synthesis across all specialist outputs
+      document.getElementById('chat-routing-trace').textContent =
+        `Swarm Synthesis: COMBINING ${pipelineSteps.length} SPECIALIST OUTPUTS...`;
+
+      const synthesisPayload = {
+        contents: [{
+          role: 'user',
+          parts: [{
+            text: `Original User Request: "${userText}"\n\nSpecialist Team Contributions:\n${priorFindings.join('\n\n')}\n\nSynthesize these specialist findings into one cohesive, well-structured, executive-grade response with clear headings, verified math/analysis, and clean code blocks if applicable.`
+          }]
+        }],
+        systemInstruction: {
+          parts: [{
+            text: 'You are the NexaMind Swarm Lead Synthesizer. Integrate all specialist contributions seamlessly into a unified, authoritative, well-formatted Markdown response without redundant filler.'
+          }]
+        },
+        generationConfig: { temperature: 0.5 }
+      };
+
+      let finalSynthesis = '';
+      try {
+        finalSynthesis = await callGeminiWithRetry(synthesisPayload, 2);
+      } catch (e) {
+        finalSynthesis = `### Unified Multi-Agent Synthesis\n\n${priorFindings.join('\n\n---\n\n')}`;
+      }
+
+      swarmMsg.followUps = buildSmartFollowUps(swarmMsg.agentId, userText);
+      document.getElementById('chat-routing-trace').textContent =
+        `Completed: ${plan.map(p => SPECIALIST_AGENTS[p.agentId].name).join(' → ')} → SYNTHESIS DELIVERED`;
+
+      if (state.smoothTyping) {
+        await streamTextReveal(conv, swarmMsg, finalSynthesis);
+      } else {
+        swarmMsg.rawText = finalSynthesis;
+        renderChatMessages(conv);
+      }
+    }
+
+    async function streamTextReveal(conv, msgObj, fullText) {
+      const chunkSize = Math.max(8, Math.ceil(fullText.length / 28));
+      let cursor = 0;
+      while (cursor < fullText.length) {
+        cursor = Math.min(fullText.length, cursor + chunkSize);
+        msgObj.rawText = fullText.slice(0, cursor);
+        renderChatMessages(conv);
+        await new Promise(r => setTimeout(r, 18));
+      }
+      msgObj.rawText = fullText;
+      renderChatMessages(conv);
+    }
+
+    function buildFallbackMarkdown(agentId, prompt) {
+      if (agentId === 'coding') {
+        return `Here is a clean, resilient Python implementation for **${prompt}**:\n\n\`\`\`python\nimport functools\nimport time\nfrom typing import Callable, Any\n\ndef retry_with_backoff(max_attempts: int = 3, base_delay: float = 0.5) -> Callable:\n    """Decorator providing exponential backoff retry logic."""\n    def decorator(func: Callable) -> Callable:\n        @functools.wraps(func)\n        def wrapper(*args: Any, **kwargs: Any) -> Any:\n            for attempt in range(1, max_attempts + 1):\n                try:\n                    return func(*args, **kwargs)\n                except Exception as exc:\n                    if attempt == max_attempts:\n                        raise RuntimeError(f"Operation failed after {max_attempts} attempts") from exc\n                    time.sleep(base_delay * (2 ** (attempt - 1)))\n        return wrapper\n    return decorator\n\`\`\`\n\n- **Key Highlights:** Preserves function metadata via \`functools.wraps\` and applies exponential backoff.`;
+      }
+      if (agentId === 'math') {
+        return `### Step-by-Step Quantitative Solution\n\n1. **Formulate the Expression:** Express \`${prompt}\` in standard algebraic form.\n2. **Isolate & Simplify Terms:** Apply symbolic identities and verify domain constraints.\n3. **Verify Result:** Substitute the derived value back into the original equation to confirm equality.`;
+      }
+      if (agentId === 'research') {
+        return `### Structured Research Overview: ${prompt}\n\n1. **Core Concepts & Foundations:** Defines the underlying architecture, historical motivation, and primary benchmarks.\n2. **Comparative Trade-offs:** Balances computational cost, accuracy, latency, and interpretability.\n3. **Practical Applications:** Highlights real-world enterprise and academic adoption patterns.`;
+      }
+      if (agentId === 'writing') {
+        return `**Executive Summary — ${prompt}**\n\nHere is a polished, clear draft structured for immediate stakeholder clarity:\n\n- **Objective:** Align teams around measurable outcomes with concise, action-oriented language.\n- **Key Message:** Highlight core value propositions upfront followed by clear next steps.`;
+      }
+      return `Here is a clear, structured breakdown for **${prompt}**:\n\n- **Core Idea:** Break the topic down into foundational principles and practical steps.\n- **Actionable Next Step:** Apply one focused milestone at a time, or switch to a specialized agent for deep code, math, or research formatting.`;
+    }
+
+    function clearCurrentChat() {
+      const conv = state.conversations.find(c => c.id === state.activeConversationId);
+      if (!conv) return;
+      conv.messages = [];
+      renderChatMessages(conv);
+      showToast('Conversation cleared');
+    }
+
+    function copyAssistantMessage(domId) {
+      const el = document.getElementById(domId);
+      if (!el) return;
+      const ta = document.createElement('textarea');
+      ta.value = el.innerText;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Response copied to clipboard');
+    }
+
+    // =========================================================================
+    // 10. CAPABILITIES, ARCHITECTURE & TECH STACK, CONVERSATIONS MANAGER
+    // =========================================================================
+    function renderCapabilitiesGrid() {
+      document.getElementById('capabilities-grid').innerHTML = CAPABILITIES_DATA.map((cap, idx) => {
+        const isActive = cap.scope === 'Active in Workspace';
+        return `
+          <div class="stagger-card glass-card rounded-2xl p-5 card-hover flex flex-col justify-between" style="animation-delay:${idx * 55}ms">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <div class="p-2 rounded-lg bg-[#090611] border border-[#35244D] text-[#C4B5FD]">
+                  <i data-lucide="${cap.icon}" class="w-4 h-4"></i>
+                </div>
+                <span class="text-[10px] font-mono px-2.5 py-0.5 rounded-full ${
+                  isActive
+                    ? 'bg-[#34D399]/15 text-[#34D399] border border-[#34D399]/30'
+                    : 'bg-[#A855F7]/15 text-[#DDD6FE] border border-[#A855F7]/30'
+                }">
+                  ${cap.scope}
+                </span>
+              </div>
+              <h3 class="text-base font-bold text-[#F8F5FF] mb-1.5">${cap.title}</h3>
+              <p class="text-xs sm:text-sm text-[#B8AACD] leading-relaxed">${cap.desc}</p>
+              <div id="cap-note-${idx}" class="hidden mt-3 pt-3 border-t border-[#35244D] text-xs text-[#DDD6FE]">
+                ${cap.detail}
+              </div>
+            </div>
+            <button onclick="document.getElementById('cap-note-${idx}').classList.toggle('hidden')" class="mt-4 self-start text-xs font-semibold text-[#C4B5FD] hover:text-[#DDD6FE] transition">
+              View Technical Details ▾
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderArchitectureDiagram() {
+      document.getElementById('architecture-nodes-container').innerHTML = ARCHITECTURE_NODES.map((node, idx) => {
+        const active = idx === state.selectedArchNodeIndex;
+        const isEngine = node.status === 'Gemini Engine';
+        return `
+          <button onclick="selectArchitectureNode(${idx})" class="p-3.5 rounded-2xl text-left transition-all border relative flex flex-col justify-between ${
+            active
+              ? 'bg-[#211638] border-[#A855F7] shadow-glow-purple'
+              : 'bg-[#090611] hover:border-[#8B5CF6]/60 border-[#35244D]'
+          }">
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-[10px] font-mono font-bold text-[#C4B5FD]">${node.step}</span>
+                <span class="text-[9px] font-mono px-1.5 py-0.5 rounded ${isEngine ? 'bg-[#A855F7]/20 text-[#DDD6FE]' : 'bg-[#34D399]/15 text-[#34D399]'}">
+                  ${isEngine ? 'LLM' : 'Active'}
+                </span>
+              </div>
+              <div class="text-xs font-bold text-[#F8F5FF]">${node.name}</div>
+              <p class="text-[10px] text-[#B8AACD] mt-1 line-clamp-2">${node.summary}</p>
+            </div>
+            ${idx < ARCHITECTURE_NODES.length - 1 ? `<div class="mt-2 text-[10px] font-mono text-[#8B5CF6]">Next →</div>` : `<div class="mt-2 text-[10px] font-mono text-[#34D399]">Delivered ✓</div>`}
+          </button>
+        `;
+      }).join('');
+
+      const sel = ARCHITECTURE_NODES[state.selectedArchNodeIndex];
+      document.getElementById('architecture-node-detail').innerHTML = `
+        <div class="lg:col-span-7 space-y-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded bg-[#8B5CF6]/25 text-[#DDD6FE] font-mono text-xs font-bold">STAGE ${sel.step}</span>
+            <h4 class="text-lg font-bold text-[#F8F5FF]">${sel.name}</h4>
+            <span class="text-xs font-mono text-[#C4B5FD]">(${sel.status})</span>
+          </div>
+          <p class="text-sm text-[#B8AACD] leading-relaxed">${sel.summary}</p>
+        </div>
+        <div class="lg:col-span-5 space-y-2 font-mono text-xs bg-[#19112B] p-4 rounded-xl border border-[#35244D]">
+          <div><span class="text-[#C4B5FD]">Data Contract:</span> <span class="text-[#F8F5FF]">${sel.io}</span></div>
+          <div><span class="text-[#A855F7]">Technology:</span> <span class="text-[#B8AACD]">${sel.tech}</span></div>
+        </div>
+      `;
+    }
+
+    function selectArchitectureNode(idx) {
+      state.selectedArchNodeIndex = idx;
+      renderArchitectureDiagram();
+    }
+
+    function animateArchitectureFlow() {
+      let step = 0;
+      const timer = setInterval(() => {
+        selectArchitectureNode(step);
+        step++;
+        if (step >= ARCHITECTURE_NODES.length) {
+          clearInterval(timer);
+          showToast('7-node architecture pulse complete');
+        }
+      }, 300);
+    }
+
+    function renderTechStackGrid() {
+      document.getElementById('tech-stack-grid').innerHTML = TECH_STACK_DATA.map((item, idx) => `
+        <div class="stagger-card glass-card rounded-2xl p-4 card-hover flex flex-col justify-between space-y-2.5" style="animation-delay:${idx * 60}ms">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-base font-bold text-[#F8F5FF]">${item.name}</span>
+              <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#090611] border border-[#35244D]" style="color:${item.color}">
+                ${item.badge}
+              </span>
+            </div>
+            <div class="text-xs font-mono text-[#C4B5FD] mb-1.5">${item.role}</div>
+            <p class="text-xs text-[#B8AACD] leading-relaxed">${item.desc}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderConversationsManager() {
+      const query = (document.getElementById('conversation-search-input')?.value || '').toLowerCase();
+      const agentFilter = document.getElementById('conversation-agent-filter')?.value || 'all';
+      const list = document.getElementById('conversations-manager-list');
+
+      const filtered = state.conversations.filter(conv => {
+        const matchesAgent = agentFilter === 'all' || conv.agentId === agentFilter;
+        const agent = SPECIALIST_AGENTS[conv.agentId] || SPECIALIST_AGENTS.general;
+        const msgText = conv.messages.map(m => m.text || m.rawText || '').join(' ').toLowerCase();
+        const matchesQuery = conv.title.toLowerCase().includes(query) || agent.name.toLowerCase().includes(query) || msgText.includes(query);
+        return matchesAgent && matchesQuery;
+      });
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="glass-card rounded-2xl p-8 text-center text-sm text-[#B8AACD]">No conversations match your search or filter criteria.</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(conv => {
+        const agent = SPECIALIST_AGENTS[conv.agentId] || SPECIALIST_AGENTS.general;
+        const isActive = conv.id === state.activeConversationId;
+        return `
+          <div class="glass-card rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${isActive ? 'border-[#8B5CF6]/70' : ''}">
+            <div class="space-y-1 min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                ${isActive ? `<span class="px-2 py-0.5 rounded text-[10px] font-mono bg-[#34D399]/15 text-[#34D399]">ACTIVE</span>` : ''}
+                <h3 class="text-sm font-bold text-[#F8F5FF] truncate">${escapeHtml(conv.title)}</h3>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold" style="background:${agent.badgeBg}; color:${agent.accent}">
+                  ${agent.name}
+                </span>
+              </div>
+              <p class="text-xs text-[#B8AACD]">${conv.messages.length} messages • Routing Mode: ${conv.routingMode.toUpperCase()}</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button onclick="openConversationById('${conv.id}')" class="btn-quantum px-3.5 py-2 rounded-xl text-[#F8F5FF] text-xs font-semibold">
+                Open Conversation
+              </button>
+              <button onclick="deleteConversation('${conv.id}')" class="px-3 py-2 rounded-xl bg-[#090611] hover:bg-[#FB7185]/15 border border-[#35244D] text-xs text-[#B8AACD] hover:text-[#FB7185] transition">
+                Delete
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function deleteConversation(convId) {
+      state.conversations = state.conversations.filter(c => c.id !== convId);
+      if (state.conversations.length === 0) {
+        startNewConversation();
+      } else if (state.activeConversationId === convId) {
+        state.activeConversationId = state.conversations[0].id;
+        loadConversationIntoWorkspace(state.activeConversationId);
+      }
+      renderConversationsManager();
+      renderWorkspaceThreadList();
+      showToast('Conversation deleted');
+    }
+
+    function resetDemoConversations() {
+      state.conversations = JSON.parse(JSON.stringify(INITIAL_CONVERSATIONS));
+      state.activeConversationId = state.conversations[0].id;
+      renderConversationsManager();
+      loadConversationIntoWorkspace(state.activeConversationId);
+      showToast('Starter conversations restored');
+    }
+
+    function clearAllHistoryToEmpty() {
+      state.conversations = [];
+      startNewConversation();
+      renderOverview();
+      renderConversationsManager();
+      showToast('Cleared all threads');
+    }
+
+    // =========================================================================
+    // 11. SETTINGS & PREFERENCES HELPERS
+    // =========================================================================
+    function setDefaultRoutingPreference(isAuto) {
+      state.defaultAutoRoute = isAuto;
+      document.getElementById('pref-route-auto').className = isAuto
+        ? 'py-2 px-3 rounded-lg bg-[#8B5CF6] text-[#F8F5FF] font-semibold transition'
+        : 'py-2 px-3 rounded-lg bg-[#19112B] text-[#B8AACD] font-semibold transition';
+      document.getElementById('pref-route-manual').className = !isAuto
+        ? 'py-2 px-3 rounded-lg bg-[#A855F7] text-[#F8F5FF] font-semibold transition'
+        : 'py-2 px-3 rounded-lg bg-[#19112B] text-[#B8AACD] font-semibold transition';
+      renderOverview();
+      showToast(`Default routing set to ${isAuto ? 'Automatic' : 'Manual'}`);
+    }
+
+    function updateModelProfile(modelName) {
+      state.selectedModel = modelName;
+      document.getElementById('topbar-model-pill').textContent = modelName.split('•')[0].trim();
+      renderOverview();
+      showToast(`Response profile: ${modelName}`);
+    }
+
+    function toggleRoutingBannerVisibility(visible) {
+      state.showRoutingBanner = visible;
+      document.getElementById('chat-routing-banner').classList.toggle('hidden', !visible);
+    }
+  </script>
+</body>
+</html>
