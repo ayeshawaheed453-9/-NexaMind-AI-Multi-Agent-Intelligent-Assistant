@@ -2232,7 +2232,7 @@
       navList.innerHTML = NAV_ITEMS.map(item => {
         const active = state.activeTab === item.id;
         return `
-          <button onclick="switchDashboardTab('${item.id}')" class="w-full px-3 py-2.5 rounded-xl flex items-center gap-3 text-left transition ${
+          <button type="button" data-dashboard-tab="${item.id}" onclick="window.switchDashboardTab('${item.id}')" class="w-full px-3 py-2.5 rounded-xl flex items-center gap-3 text-left transition ${
             active
               ? 'bg-[#211638] text-[#F8F5FF] border border-[#8B5CF6]/60 shadow-glow-purple font-semibold'
               : 'text-[#B8AACD] hover:text-[#F8F5FF] hover:bg-[#19112B] border border-transparent'
@@ -3531,6 +3531,13 @@ You are in an ongoing conversation. Answer the user's LATEST message directly an
       state.showRoutingBanner = visible;
       document.getElementById('chat-routing-banner').classList.toggle('hidden', !visible);
     }
+
+    // Explicitly expose navigation handlers for dynamically-rendered HTML controls.
+    // This keeps dashboard navigation reliable across browsers and Vercel static hosting.
+    window.openDashboard = openDashboard;
+    window.returnToHomepage = returnToHomepage;
+    window.toggleDashboardSidebar = toggleDashboardSidebar;
+    window.switchDashboardTab = switchDashboardTab;
   </script>
   <script src="/assets/chat-polish.js"></script>
 </body>
