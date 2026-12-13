@@ -169,4 +169,4 @@ The chat interface uses a server-side Vercel Function at `/api/chat`. The Gemini
 4. Redeploy the project so the serverless function receives the new variable.
 5. Open the deployed app and test a new conversation with two related follow-up messages.
 
-The function calls Gemini 2.5 Flash from the server. If the key is missing or Gemini returns an error, the chat displays a clear configuration/service error instead of pretending a canned template is an AI answer. Conversation turns are sent to the model for context; the browser does not expose the secret key.
+The function calls Gemini 3.5 Flash-Lite from the server. If the key is missing or Gemini returns an error, the chat displays a clear configuration/service error instead of pretending a canned template is an AI answer. Conversation turns are sent to the model for context; the browser does not expose the secret key.
