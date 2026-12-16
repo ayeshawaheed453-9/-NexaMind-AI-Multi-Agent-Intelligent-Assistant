@@ -44,48 +44,61 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'Please send a message before requesting a response.' });
     }
 
-    const contents = body.contents.slice(-30).map((message) => {
+    const contents = body.contents.slice(-12).map((message) => {
       const role = message?.role === 'model' ? 'model' : 'user';
       const messageText = Array.isArray(message?.parts)
         ? message.parts.map(part => typeof part?.text === 'string' ? part.text : '').join('\n').trim()
         : '';
       if (!messageText) throw new Error('A conversation message was empty. Please send your message again.');
-      return { role, parts: [{ text: messageText.slice(0, 20000) }] };
+      return { role, parts: [{ text: messageText.slice(0, 10000) }] };
     });
 
     const suppliedInstruction = body.systemInstruction?.parts
       ?.map(part => typeof part?.text === 'string' ? part.text : '')
       .join('\n')
-      .slice(0, 14000) || '';
+      .slice(0, 9000) || '';
 
     const requestedTemperature = Number(body.generationConfig?.temperature);
     const temperature = Number.isFinite(requestedTemperature)
       ? Math.min(1.2, Math.max(0.1, requestedTemperature))
       : 0.65;
 
-    const upstream = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${MODEL_ID}:generateContent`,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-goog-api-key': process.env.GEMINI_API_KEY
-        },
-        body: JSON.stringify({
-          contents,
-          systemInstruction: {
-            parts: [{ text: suppliedInstruction
-              ? BASE_INSTRUCTIONS + '\n\nSpecialist instructions:\n' + suppliedInstruction
-              : BASE_INSTRUCTIONS }]
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 25000);
+    let upstream;
+    try {
+      upstream = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${MODEL_ID}:generateContent`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': process.env.GEMINI_API_KEY
           },
-          generationConfig: {
-            temperature,
-            maxOutputTokens: 4096,
-            topP: 0.9
-          }
-        })
+          signal: controller.signal,
+          body: JSON.stringify({
+            contents,
+            systemInstruction: {
+              parts: [{ text: suppliedInstruction
+                ? BASE_INSTRUCTIONS + '\n\nSpecialist instructions:\n' + suppliedInstruction
+                : BASE_INSTRUCTIONS }]
+            },
+            generationConfig: {
+              temperature,
+              maxOutputTokens: 2048,
+              topP: 0.9
+            }
+          })
+        }
+      );
+    } catch (error) {
+      if (error?.name === 'AbortError') {
+        return res.status(504).json({ error: 'The AI response took too long. Please try a shorter message.' });
       }
-    );
+      throw error;
+    } finally {
+      clearTimeout(timeoutId);
+    }
 
     const data = await upstream.json().catch(() => ({}));
     if (!upstream.ok) {
