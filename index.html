@@ -1780,7 +1780,7 @@
         id: 'conv-swarm-1',
         title: 'Multi-Agent Swarm: Vector Search Engine',
         agentId: 'coding',
-        routingMode: 'swarm',
+        routingMode: 'auto',
         messages: [
           { role: 'user', text: 'Research cosine similarity for vector search, calculate the computational complexity for 1M embeddings of dimension 1536, and write a clean Python implementation.' },
           {
@@ -1896,7 +1896,7 @@
       homeSandboxMode: 'auto',
       conversations: JSON.parse(JSON.stringify(INITIAL_CONVERSATIONS)),
       activeConversationId: 'conv-swarm-1',
-      routingMode: 'swarm',
+      routingMode: 'auto',
       manualAgentId: 'coding',
       defaultAutoRoute: true,
       showRoutingBanner: true,
@@ -2417,7 +2417,7 @@
       openDashboard('workspace');
       const newId = 'conv-' + Date.now();
       const classification = classifyIntent(query);
-      const targetMode = classification.isMultiDomain ? 'swarm' : 'auto';
+      const targetMode = 'auto';
 
       state.conversations.unshift({
         id: newId,
@@ -2644,7 +2644,7 @@
       if (!conv) return;
 
       state.activeConversationId = conv.id;
-      state.routingMode = conv.routingMode;
+      state.routingMode = conv.routingMode || 'auto';
       state.manualAgentId = conv.agentId;
 
       renderWorkspaceThreadList();
@@ -2906,7 +2906,7 @@
       }
     }
 
-    async function callGeminiWithRetry(payload, maxRetries = 3) {
+    async function callGeminiWithRetry(payload, maxRetries = 1) {
       // Provider credentials stay on the Vercel server; never expose API keys in this file.
       const apiUrl = '/api/chat';
       let lastError;
@@ -2934,7 +2934,7 @@
           lastError = err;
           const retryable = !err.status || err.status === 429 || err.status >= 500;
           if (!retryable || attempt === maxRetries) throw err;
-          await new Promise(resolve => setTimeout(resolve, 1000 * Math.pow(2, attempt)));
+          await new Promise(resolve => setTimeout(resolve, 400 * (attempt + 1)));
         }
       }
 
@@ -2978,7 +2978,8 @@
       renderChatMessages(conv);
 
       const classification = classifyIntent(userText);
-      const shouldRunSwarm = state.routingMode === 'swarm' || (state.routingMode === 'auto' && classification.isMultiDomain);
+      // Auto mode makes one direct model call for fast replies. Swarm is opt-in only.
+      const shouldRunSwarm = state.routingMode === 'swarm';
 
       if (shouldRunSwarm) {
         await executeMultiAgentSwarm(conv, userText);
