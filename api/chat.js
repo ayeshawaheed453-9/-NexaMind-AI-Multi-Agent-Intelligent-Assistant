@@ -80,7 +80,7 @@ export default async function handler(req, res) {
           },
           generationConfig: {
             temperature,
-            maxOutputTokens: 8192,
+            maxOutputTokens: 4096,
             topP: 0.9
           }
         })
