@@ -3141,6 +3141,20 @@ Keep the conversation coherent across turns. Answer the user's actual request, n
     }
 
     async function executeMultiAgentSwarm(conv, userText) {
+      // Preserve the completed conversation so every specialist can understand follow-ups.
+      // The current user message is sent separately with each specialist's task below.
+      const conversationHistory = conv.messages.slice(0, -1)
+        .filter(message => message && (message.role === 'user' || message.role === 'assistant'))
+        .map(message => {
+          const text = typeof message.text === 'string' ? message.text
+            : (typeof message.rawText === 'string' ? message.rawText : '');
+          return {
+            role: message.role === 'assistant' ? 'model' : 'user',
+            parts: [{ text: text.slice(0, 12000) }]
+          };
+        })
+        .filter(message => message.parts[0].text.trim());
+
       const plan = planSwarmPipeline(userText);
       const pipelineSteps = plan.map(p => ({
         agentId: p.agentId,
@@ -3183,12 +3197,15 @@ Keep the conversation coherent across turns. Answer the user's actual request, n
           : '';
 
         const stepPayload = {
-          contents: [{
-            role: 'user',
-            parts: [{
-              text: `User Request: "${userText}"\n\nYour assigned role in this Multi-Agent Swarm: ${step.task}.\nProvide a concise, high-signal specialist contribution (3-6 sentences or a focused snippet) focused strictly on your domain expertise so the next agent and final synthesizer can build on it.${handoffContext}`
-            }]
-          }],
+          contents: [
+            ...conversationHistory,
+            {
+              role: 'user',
+              parts: [{
+                text: `Current User Request: "${userText}"\n\nYour assigned role in this Multi-Agent Swarm: ${step.task}. Use the preceding conversation to understand references and follow-up questions. Provide a concise, high-signal specialist contribution (3-6 sentences or a focused snippet) focused strictly on your domain expertise so the next agent and final synthesizer can build on it.${handoffContext}`
+              }]
+            }
+          ],
           systemInstruction: {
             parts: [{ text: `${specialist.systemInstruction}\n\n${CHAT_RESPONSE_STYLE}` }]
           },
@@ -3219,12 +3236,15 @@ Keep the conversation coherent across turns. Answer the user's actual request, n
         finalSynthesis = 'I could not get a successful result from the specialist agents. Please try again in a moment.';
       } else {
         const synthesisPayload = {
-          contents: [{
-            role: 'user',
-            parts: [{
-              text: `Answer the user's original request directly: "${userText}"\n\nUse these specialist notes only as supporting context:\n${priorFindings.join('\n\n')}\n\nWrite one natural, coherent answer for the user. Do not mention internal agents, handoffs, routing, or the synthesis process. Do not force headings, bullet lists, links, symbols, or decorative formatting. Use mathematical notation only where it is needed to solve the actual problem. Do not wrap ordinary prose, numbers, or the whole answer in dollar signs; use math delimiters only around actual equations or expressions. Check important calculations and preserve useful links only when a specialist has supplied a relevant, valid link.`
-            }]
-          }],
+          contents: [
+            ...conversationHistory,
+            {
+              role: 'user',
+              parts: [{
+                text: `Answer the user's current request in the context of the full conversation: "${userText}"\n\nUse these specialist notes only as supporting context:\n${priorFindings.join('\n\n')}\n\nWrite one natural, coherent answer for the user. Resolve references using earlier messages. Do not mention internal agents, handoffs, routing, or the synthesis process. Do not force headings, bullet lists, links, symbols, or decorative formatting. Use mathematical notation only where it is needed to solve the actual problem. Do not wrap ordinary prose, numbers, or the whole answer in dollar signs; use math delimiters only around actual equations or expressions. Check important calculations and preserve useful links only when a specialist has supplied a relevant, valid link.`
+              }]
+            }
+          ],
           systemInstruction: {
             parts: [{
               text: `You are NexaMind. Give a clear, accurate, natural answer to the user's exact request. Be concise unless detail is needed. Do not invent information or links. For mathematics, show valid steps and verify the result. Use plain prose by default. ${CHAT_RESPONSE_STYLE}`
