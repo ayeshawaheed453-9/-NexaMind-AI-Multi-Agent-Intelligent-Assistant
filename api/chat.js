@@ -1,5 +1,6 @@
 // Secure Vercel Serverless Function: POST /api/chat
 // Set GEMINI_API_KEY in Vercel Project Settings -> Environment Variables.
+export const config = { maxDuration: 30 };
 const MODEL_ID = 'gemini-3.8-flash';
 
 const BASE_INSTRUCTIONS = `
