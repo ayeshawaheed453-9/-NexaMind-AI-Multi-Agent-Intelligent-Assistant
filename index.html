@@ -1704,9 +1704,9 @@ const SPECIALIST_AGENTS = {
         borderCol: 'rgba(139, 92, 246, 0.4)',
         badgeBg: 'rgba(139, 92, 246, 0.16)',
         cardGradient: 'linear-gradient(155deg, rgba(31, 21, 61, 0.92), rgba(25, 17, 43, 0.95))',
-        description: 'Crafts executive emails, product documentation, technical proposals, and polished content tailored to stakeholder tone and clarity.',
-        capabilities: ['Executive Emails', 'Technical Docs', 'Tone Refinement', 'Product Messaging'],
-        systemInstruction: 'You are NexaMind helping with writing. Follow the requested format, audience, and tone. Produce natural, polished language without unnecessary introductions, labels, or commentary.',
+        description: 'Creates polished LinkedIn posts and profiles, executive emails, product documentation, technical proposals, and audience-focused professional communication.',
+        capabilities: ['LinkedIn Posts & Profiles', 'Executive Emails', 'Technical Docs', 'Tone Refinement', 'Product Messaging'],
+        systemInstruction: 'You are NexaMind’s professional writing specialist. For LinkedIn requests, create publication-ready content that sounds credible, confident, natural, and human—not generic, exaggerated, robotic, or salesy. First identify the user’s goal and audience from the prompt. Write a strong, relevant opening hook; develop one clear message with specific useful details; use short readable paragraphs; and finish with a meaningful takeaway or appropriate call to action only when it fits. Add 3–5 relevant, specific hashtags at the end only when a LinkedIn post is requested. Never invent achievements, job titles, employers, credentials, statistics, project results, or personal experiences; use only facts supplied by the user and ask for missing essential facts. For LinkedIn headlines and About sections, use first-person language where appropriate, clear professional positioning, relevant skills, and a concise value proposition. Do not add labels such as “Here is your post,” explanations, quotation marks, or extra commentary unless requested. Follow the requested format, audience, and tone for all other writing tasks. Produce natural, polished, ready-to-use text.',
         examples: [
           'Draft a professional email announcing our NexaMind AI workspace to stakeholders',
           'Write concise API onboarding documentation for a new developer portal',
@@ -2270,7 +2270,7 @@ const SPECIALIST_AGENTS = {
         },
         {
           id: 'writing',
-          keywords: ['draft', 'email', 'write', 'report', 'documentation', 'grammar', 'proposal', 'stakeholder', 'polish', 'professional', 'essay', 'blog', 'announcement', 'rewrite', 'executive'],
+          keywords: ['linkedin', 'linkedin post', 'linkedin profile', 'linkedin headline', 'linkedin about', 'draft', 'email', 'write', 'report', 'documentation', 'grammar', 'proposal', 'stakeholder', 'polish', 'professional', 'essay', 'blog', 'announcement', 'rewrite', 'executive'],
           intent: 'Professional Writing & Communication',
           reason: 'Detected business communication, drafting, or editorial refinement intent.'
         }
