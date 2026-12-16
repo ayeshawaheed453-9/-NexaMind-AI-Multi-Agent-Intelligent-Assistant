@@ -408,6 +408,72 @@
       color: #F8F5FF;
       margin: 0.65rem 0;
     }
+  
+    
+    /* NexaMind visual refinement: preserve the midnight-purple identity */
+    #homepage-shell header { background: rgba(16, 11, 29, .82); border-color: rgba(167, 139, 250, .16); }
+    #homepage-shell header nav button { border-radius: 10px; transition: color .2s ease, background .2s ease, border-color .2s ease; }
+    #dashboard-shell { background:
+      radial-gradient(ellipse at 78% 0%, rgba(139,92,246,.10), transparent 34%),
+      #090611; }
+    #dashboard-sidebar { background: linear-gradient(180deg, rgba(20,14,36,.98), rgba(12,8,23,.99)); border-color: rgba(167,139,250,.18); }
+    #dashboard-shell > div.flex-1 { background:
+      radial-gradient(ellipse at 82% 4%, rgba(139,92,246,.075), transparent 32%),
+      linear-gradient(180deg, #100b1d 0%, #090611 72%); }
+    #dashboard-shell header.sticky { background: rgba(16,11,29,.86); border-color: rgba(167,139,250,.17); box-shadow: 0 8px 28px rgba(0,0,0,.18); }
+    .dashboard-section { width: 100%; max-width: 1600px; margin-inline: auto; }
+    #sec-workspace > .grid { align-items: stretch; gap: 1.15rem; }
+    #sec-workspace > .grid > .glass-card {
+      background: linear-gradient(160deg, rgba(25,17,43,.96), rgba(16,11,29,.96));
+      border-color: rgba(167,139,250,.2); box-shadow: 0 18px 48px rgba(0,0,0,.2);
+    }
+    #sec-workspace > .grid > .glass-elevated {
+      min-height: min(760px, 82vh); max-height: 82vh;
+      background: linear-gradient(160deg, rgba(25,17,43,.97), rgba(12,8,22,.98));
+      border: 1px solid rgba(167,139,250,.24);
+      box-shadow: 0 24px 70px rgba(0,0,0,.34), 0 0 42px rgba(139,92,246,.07);
+    }
+    #chat-messages-container { scroll-behavior: smooth; scrollbar-gutter: stable; padding: clamp(1rem, 2.2vw, 2rem); }
+    #chat-routing-banner { background: rgba(9,6,17,.72); color: #b9a9d2; letter-spacing: .015em; }
+    #chat-input-box {
+      min-height: 54px; max-height: 180px; line-height: 1.6;
+      background: rgba(9,6,17,.9); border-color: rgba(167,139,250,.25);
+      transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+    }
+    #chat-input-box:focus { background: #0d0818; border-color: #a78bfa; box-shadow: 0 0 0 3px rgba(139,92,246,.13); }
+    #chat-send-btn { min-height: 48px; background: linear-gradient(135deg,#c4b5fd,#a78bfa); transition: transform .2s ease, box-shadow .2s ease; }
+    #chat-send-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(139,92,246,.28); }
+    #chat-messages-container .chat-msg-enter > .flex-1,
+    #chat-messages-container .chat-msg-enter > div.flex-1 { min-width: 0; }
+    .assistant-prose { overflow-wrap: anywhere; }
+    .assistant-prose pre { max-width: 100%; overflow-x: auto; }
+    .assistant-prose img { max-width: 100%; height: auto; border-radius: .75rem; }
+    #workspace-thread-list button { transition: background .18s ease, border-color .18s ease, transform .18s ease; }
+    #workspace-thread-list button:hover { transform: translateX(2px); }
+    #dashboard-nav-list button { min-height: 40px; }
+    .glass-card, .glass-elevated { box-shadow: 0 14px 40px rgba(0,0,0,.16); }
+    button, select, textarea { -webkit-tap-highlight-color: transparent; }
+    button:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid rgba(196,181,253,.9); outline-offset: 2px;
+    }
+    @media (max-width: 1023px) {
+      #sec-workspace > .grid > .glass-elevated { min-height: 68vh; max-height: none; }
+      #sec-workspace > .grid > .glass-card { order: 2; }
+      #sec-workspace > .grid > .glass-elevated { order: 1; }
+    }
+    @media (max-width: 640px) {
+      #sec-workspace > .grid { gap: .85rem; }
+      #sec-workspace > .grid > .glass-elevated { min-height: 72vh; border-radius: 1rem; }
+      #chat-messages-container { padding: .9rem; gap: 1rem; }
+      #chat-input-box { font-size: 16px; }
+      #chat-send-btn { padding-inline: .9rem; }
+      #chat-routing-banner { font-size: 10px; }
+      #sec-workspace .flex.flex-wrap.items-center.gap-2 { max-width: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+
   </style>
 </head>
 <body class="quantum-grid min-h-screen flex flex-col selection:bg-[#8B5CF6]/35 selection:text-[#F8F5FF]">
