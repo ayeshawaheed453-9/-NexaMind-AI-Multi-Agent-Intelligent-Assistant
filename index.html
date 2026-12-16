@@ -50,6 +50,10 @@
     }
   </script>
   <style>
+    /* Keep tab visibility reliable even if the Tailwind CDN is delayed or unavailable. */
+    .hidden { display: none !important; }
+    .dashboard-section:not(.hidden) { display: block; }
+
     :root {
       --qp-main: #090611;
       --qp-secondary: #100B1D;
@@ -2114,20 +2118,26 @@
     }
 
     function switchDashboardTab(tabId) {
-      state.activeTab = tabId;
+      const requestedId = String(tabId || 'overview');
+      const target = document.getElementById(`sec-${requestedId}`);
+      const validTab = NAV_ITEMS.some(item => item.id === requestedId) && target;
+      const activeId = validTab ? requestedId : 'overview';
+      const activeTarget = validTab ? target : document.getElementById('sec-overview');
+      if (!activeTarget) return;
+
+      state.activeTab = activeId;
       toggleDashboardSidebar(false);
       renderDashboardSidebar();
 
       document.querySelectorAll('.dashboard-section').forEach(sec => {
         sec.classList.add('hidden');
         sec.classList.remove('animate-section-in');
+        sec.setAttribute('aria-hidden', 'true');
       });
-      const target = document.getElementById(`sec-${tabId}`);
-      if (target) {
-        target.classList.remove('hidden');
-        void target.offsetWidth;
-        target.classList.add('animate-section-in');
-      }
+      activeTarget.classList.remove('hidden');
+      activeTarget.setAttribute('aria-hidden', 'false');
+      void activeTarget.offsetWidth;
+      activeTarget.classList.add('animate-section-in');
 
       const tabMeta = {
         overview: { title: 'Welcome to Your Intelligent Workspace', sub: 'Overview • Quantum Purple Multi-Agent Command Center' },
@@ -3043,12 +3053,18 @@
           ? `Manually routed to ${chosenAgent.name}`
           : (isFollowUp ? `Continued multi-turn context with ${chosenAgent.name}` : classification.reason);
 
-        const newMsg = {
+        conv.messages.push({
           role: 'assistant',
           agentId: chosenAgent.id,
           confidence: state.routingMode === 'auto' ? classification.confidence : 'Manual Selection',
           reason: routingReason,
-          rawText: state.smoothTyping ? '' : repl      } catch (err) {
+          rawText: replyMarkdown,
+          followUps: buildSmartFollowUps(chosenAgent.id, userText)
+        });
+        conv.agentId = chosenAgent.id;
+        renderChatMessages(conv);
+        renderWorkspaceThreadList();
+      } catch (err) {
         const errorText = `I couldn't reach the AI service. ${err?.message || 'Please try again in a moment.'}`;
         conv.messages.push({
           role: 'assistant',
@@ -3057,15 +3073,6 @@
           reason: 'The request could not be completed by the chat API.',
           rawText: errorText,
           followUps: ['Try sending your message again']
-        });
-        renderChatMessages(conv);
-push({
-          role: 'assistant',
-          agentId: chosenAgent.id,
-          confidence: state.routingMode === 'auto' ? classification.confidence : 'Manual Selection',
-          reason: state.routingMode === 'auto' ? classification.reason : `Manually routed to ${chosenAgent.name}`,
-          rawText: fallbackText,
-          followUps: buildSmartFollowUps(chosenAgent.id, userText)
         });
         renderChatMessages(conv);
       } finally {
