@@ -2280,7 +2280,7 @@
       }
 
       // Sort into logical execution order: Research -> Math -> Coding -> Writing -> General
-      selectedIds = [...new Set(selectedIds)].sort((a, b) => orderedOrder.indexOf(a) - orderedOrder.indexOf(b)).slice(0, 3);
+      selectedIds = [...new Set(selectedIds)].sort((a, b) => orderedOrder.indexOf(a) - orderedOrder.indexOf(b)).slice(0, 2);
 
       const taskLabels = {
         research: 'Domain Research & Architectural Synthesis',
@@ -2906,39 +2906,24 @@
       }
     }
 
-    async function callGeminiWithRetry(payload, maxRetries = 1) {
-      // Provider credentials stay on the Vercel server; never expose API keys in this file.
-      const apiUrl = '/api/chat';
-      let lastError;
+    async function callGeminiWithRetry(payload, maxRetries = 0) {
+      // One bounded request avoids long hidden retry cycles and duplicate processing.
+      const response = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        cache: 'no-store',
+        signal: AbortSignal.timeout(30000)
+      });
+      const result = await response.json().catch(() => ({}));
 
-      for (let attempt = 0; attempt <= maxRetries; attempt++) {
-        try {
-          const response = await fetch(apiUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload),
-            cache: 'no-store'
-          });
-          const result = await response.json().catch(() => ({}));
-
-          if (!response.ok) {
-            const error = new Error(result?.error || `Chat service request failed (${response.status}).`);
-            error.status = response.status;
-            throw error;
-          }
-
-          const answer = typeof result?.text === 'string' ? result.text.trim() : '';
-          if (answer) return answer;
-          throw new Error('The chat service returned an empty answer. Please try again.');
-        } catch (err) {
-          lastError = err;
-          const retryable = !err.status || err.status === 429 || err.status >= 500;
-          if (!retryable || attempt === maxRetries) throw err;
-          await new Promise(resolve => setTimeout(resolve, 400 * (attempt + 1)));
-        }
+      if (!response.ok) {
+        throw new Error(result?.error || `Chat service request failed (${response.status}).`);
       }
 
-      throw lastError || new Error('The chat service could not complete the request.');
+      const answer = typeof result?.text === 'string' ? result.text.trim() : '';
+      if (!answer) throw new Error('The AI returned an empty answer. Please try again.');
+      return answer;
     }
 
     function buildSmartFollowUps(agentId, userText) {
@@ -2982,10 +2967,22 @@
       const shouldRunSwarm = state.routingMode === 'swarm';
 
       if (shouldRunSwarm) {
-        await executeMultiAgentSwarm(conv, userText);
-        state.isGenerating = false;
-        if (sendBtn) sendBtn.disabled = false;
-        renderChatMessages(conv);
+        try {
+          await executeMultiAgentSwarm(conv, userText);
+        } catch (err) {
+          conv.messages.push({
+            role: 'assistant',
+            agentId: conv.agentId || 'general',
+            confidence: 'Service unavailable',
+            reason: 'The multi-agent request could not be completed.',
+            rawText: `I couldn't complete the multi-agent request. ${err?.message || 'Please try again.'}`,
+            followUps: ['Try again in Auto mode']
+          });
+          renderChatMessages(conv);
+        } finally {
+          state.isGenerating = false;
+          if (sendBtn) sendBtn.disabled = false;
+        }
         return;
       }
 
@@ -3025,7 +3022,7 @@
       container.scrollTop = container.scrollHeight;
       refreshIcons();
 
-      const contents = conv.messages.map(m => ({
+      const contents = conv.messages.slice(-12).map(m => ({
         role: m.role === 'user' ? 'user' : 'model',
         parts: [{ text: m.role === 'user' ? m.text : (m.rawText || '') }]
       }));
@@ -3138,7 +3135,7 @@
         };
 
         try {
-          const stepOutput = await callGeminiWithRetry(stepPayload, 2);
+          const stepOutput = await callGeminiWithRetry(stepPayload);
           step.output = stepOutput.trim();
         } catch (e) {
           step.output = buildFallbackMarkdown(specialist.id, userText).split('\n').slice(0, 5).join('\n');
@@ -3172,7 +3169,7 @@
 
       let finalSynthesis = '';
       try {
-        finalSynthesis = await callGeminiWithRetry(synthesisPayload, 2);
+        finalSynthesis = await callGeminiWithRetry(synthesisPayload);
       } catch (e) {
         finalSynthesis = `### Unified Multi-Agent Synthesis\n\n${priorFindings.join('\n\n---\n\n')}`;
       }
