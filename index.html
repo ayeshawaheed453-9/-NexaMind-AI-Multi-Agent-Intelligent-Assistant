@@ -4,18 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NexaMind AI – Multi-Agent Intelligent Assistant</title>
-  <script>
-    window.MathJax = {
-      tex: {
-        inlineMath: [['\\(', '\\)']],
-        displayMath: [['\\[', '\\]']],
-        processEscapes: true
-      },
-      options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] },
-      startup: { typeset: false }
-    };
-  </script>
-  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -320,9 +309,7 @@
     ::-webkit-scrollbar-thumb:hover { background: #8B5CF6; }
 
     /* Formatted Assistant Markdown Prose */
-    .assistant-prose mjx-container { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
-    .assistant-prose mjx-container[display="true"] { margin: 0.85rem 0 !important; }
-        .assistant-prose p { margin-bottom: 0.75rem; line-height: 1.7; color: #F8F5FF; }
+    .assistant-prose p { margin-bottom: 0.75rem; line-height: 1.7; color: #F8F5FF; }
     .assistant-prose p:last-child { margin-bottom: 0; }
     .assistant-prose h1, .assistant-prose h2, .assistant-prose h3, .assistant-prose h4 {
       font-weight: 700;
@@ -408,72 +395,6 @@
       color: #F8F5FF;
       margin: 0.65rem 0;
     }
-  
-    
-    /* NexaMind visual refinement: preserve the midnight-purple identity */
-    #homepage-shell header { background: rgba(16, 11, 29, .82); border-color: rgba(167, 139, 250, .16); }
-    #homepage-shell header nav button { border-radius: 10px; transition: color .2s ease, background .2s ease, border-color .2s ease; }
-    #dashboard-shell { background:
-      radial-gradient(ellipse at 78% 0%, rgba(139,92,246,.10), transparent 34%),
-      #090611; }
-    #dashboard-sidebar { background: linear-gradient(180deg, rgba(20,14,36,.98), rgba(12,8,23,.99)); border-color: rgba(167,139,250,.18); }
-    #dashboard-shell > div.flex-1 { background:
-      radial-gradient(ellipse at 82% 4%, rgba(139,92,246,.075), transparent 32%),
-      linear-gradient(180deg, #100b1d 0%, #090611 72%); }
-    #dashboard-shell header.sticky { background: rgba(16,11,29,.86); border-color: rgba(167,139,250,.17); box-shadow: 0 8px 28px rgba(0,0,0,.18); }
-    .dashboard-section { width: 100%; max-width: 1600px; margin-inline: auto; }
-    #sec-workspace > .grid { align-items: stretch; gap: 1.15rem; }
-    #sec-workspace > .grid > .glass-card {
-      background: linear-gradient(160deg, rgba(25,17,43,.96), rgba(16,11,29,.96));
-      border-color: rgba(167,139,250,.2); box-shadow: 0 18px 48px rgba(0,0,0,.2);
-    }
-    #sec-workspace > .grid > .glass-elevated {
-      min-height: min(760px, 82vh); max-height: 82vh;
-      background: linear-gradient(160deg, rgba(25,17,43,.97), rgba(12,8,22,.98));
-      border: 1px solid rgba(167,139,250,.24);
-      box-shadow: 0 24px 70px rgba(0,0,0,.34), 0 0 42px rgba(139,92,246,.07);
-    }
-    #chat-messages-container { scroll-behavior: smooth; scrollbar-gutter: stable; padding: clamp(1rem, 2.2vw, 2rem); }
-    #chat-routing-banner { background: rgba(9,6,17,.72); color: #b9a9d2; letter-spacing: .015em; }
-    #chat-input-box {
-      min-height: 54px; max-height: 180px; line-height: 1.6;
-      background: rgba(9,6,17,.9); border-color: rgba(167,139,250,.25);
-      transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
-    }
-    #chat-input-box:focus { background: #0d0818; border-color: #a78bfa; box-shadow: 0 0 0 3px rgba(139,92,246,.13); }
-    #chat-send-btn { min-height: 48px; background: linear-gradient(135deg,#c4b5fd,#a78bfa); transition: transform .2s ease, box-shadow .2s ease; }
-    #chat-send-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(139,92,246,.28); }
-    #chat-messages-container .chat-msg-enter > .flex-1,
-    #chat-messages-container .chat-msg-enter > div.flex-1 { min-width: 0; }
-    .assistant-prose { overflow-wrap: anywhere; }
-    .assistant-prose pre { max-width: 100%; overflow-x: auto; }
-    .assistant-prose img { max-width: 100%; height: auto; border-radius: .75rem; }
-    #workspace-thread-list button { transition: background .18s ease, border-color .18s ease, transform .18s ease; }
-    #workspace-thread-list button:hover { transform: translateX(2px); }
-    #dashboard-nav-list button { min-height: 40px; }
-    .glass-card, .glass-elevated { box-shadow: 0 14px 40px rgba(0,0,0,.16); }
-    button, select, textarea { -webkit-tap-highlight-color: transparent; }
-    button:focus-visible, select:focus-visible, textarea:focus-visible {
-      outline: 2px solid rgba(196,181,253,.9); outline-offset: 2px;
-    }
-    @media (max-width: 1023px) {
-      #sec-workspace > .grid > .glass-elevated { min-height: 68vh; max-height: none; }
-      #sec-workspace > .grid > .glass-card { order: 2; }
-      #sec-workspace > .grid > .glass-elevated { order: 1; }
-    }
-    @media (max-width: 640px) {
-      #sec-workspace > .grid { gap: .85rem; }
-      #sec-workspace > .grid > .glass-elevated { min-height: 72vh; border-radius: 1rem; }
-      #chat-messages-container { padding: .9rem; gap: 1rem; }
-      #chat-input-box { font-size: 16px; }
-      #chat-send-btn { padding-inline: .9rem; }
-      #chat-routing-banner { font-size: 10px; }
-      #sec-workspace .flex.flex-wrap.items-center.gap-2 { max-width: 100%; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
-    }
-
   </style>
 </head>
 <body class="quantum-grid min-h-screen flex flex-col selection:bg-[#8B5CF6]/35 selection:text-[#F8F5FF]">
@@ -976,7 +897,6 @@
       <nav id="dashboard-nav-list" class="flex-1 px-3 py-1 space-y-1 overflow-y-auto text-sm">
         <!-- Populated dynamically -->
       </nav>
-
       <!-- Active Routing Mode Pill & Live Engine Card -->
       <div class="p-3 m-3 rounded-xl bg-[#19112B] border border-[#35244D] text-[11px] space-y-2">
         <div class="flex items-center justify-between">
@@ -987,7 +907,7 @@
           <button onclick="switchDashboardTab('settings')" class="text-[#C4B5FD] hover:underline font-mono text-[10px]">Tune</button>
         </div>
         <p class="text-[#B8AACD] leading-snug">
-          Neural Router &amp; Gemini 3.8 Flash context memory active across all 5 specialists.
+          Neural Router &amp; Gemini 3 Flash context memory active across all 5 specialists.
         </p>
       </div>
     </aside>
@@ -1011,7 +931,7 @@
         <div class="flex items-center gap-2.5 shrink-0">
           <button onclick="switchDashboardTab('settings')" class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#19112B] hover:border-[#8B5CF6] border border-[#35244D] text-xs transition">
             <span class="w-1.5 h-1.5 rounded-full bg-[#34D399]"></span>
-            <span id="topbar-model-pill" class="font-mono text-[11px] text-[#DDD6FE]">Gemini 3.8 Flash</span>
+            <span id="topbar-model-pill" class="font-mono text-[11px] text-[#DDD6FE]">Gemini 3 Flash</span>
           </button>
           <button onclick="returnToHomepage()" class="px-3 py-1.5 rounded-xl bg-[#19112B] hover:bg-[#211638] border border-[#35244D] text-xs font-medium text-[#C4B5FD] hover:text-[#F8F5FF] transition">
             Back to Landing
@@ -1087,7 +1007,7 @@
                 <span class="text-xs font-mono uppercase text-[#B8AACD]">Active Engine</span>
                 <span class="p-2 rounded-lg bg-[#A855F7]/20 text-[#A855F7]"><i data-lucide="cpu" class="w-4 h-4"></i></span>
               </div>
-              <div id="metric-selected-model" class="text-xl font-extrabold text-[#F8F5FF] truncate">Gemini 3.8 Flash</div>
+              <div id="metric-selected-model" class="text-xl font-extrabold text-[#F8F5FF] truncate">Gemini 3 Flash</div>
               <p class="text-xs text-[#C4B5FD] mt-1 font-mono">Multi-Turn Context Memory</p>
             </div>
           </div>
@@ -1151,7 +1071,7 @@
                     <span class="font-mono text-[#34D399] font-semibold">● Online</span>
                   </div>
                   <div class="flex items-center justify-between p-2.5 rounded-lg bg-[#090611] border border-[#35244D]">
-                    <span class="text-[#B8AACD]">Gemini 3.8 Flash Inference</span>
+                    <span class="text-[#B8AACD]">Gemini 3 Flash Inference</span>
                     <span class="font-mono text-[#34D399] font-semibold">● Ready</span>
                   </div>
                   <div class="flex items-center justify-between p-2.5 rounded-lg bg-[#090611] border border-[#35244D]">
@@ -1553,9 +1473,9 @@
               <div class="p-3.5 rounded-xl bg-[#090611] border border-[#35244D] space-y-2">
                 <label for="pref-model-select" class="text-xs font-semibold text-[#F8F5FF] block">Response Style &amp; Temperature</label>
                 <select id="pref-model-select" onchange="updateModelProfile(this.value)" class="w-full px-3 py-2 rounded-lg bg-[#19112B] border border-[#35244D] text-xs text-[#F8F5FF] outline-none">
-                  <option value="Gemini 3.8 Flash • Balanced">Gemini 3.8 Flash • Balanced (Recommended)</option>
-                  <option value="Gemini 3.8 Flash • Precise">Gemini 3.8 Flash • Precise &amp; Analytical</option>
-                  <option value="Gemini 3.8 Flash • Creative">Gemini 3.8 Flash • Creative &amp; Expressive</option>
+                  <option value="Gemini 3 Flash • Balanced">Gemini 3 Flash • Balanced (Recommended)</option>
+                  <option value="Gemini 3 Flash • Precise">Gemini 3 Flash • Precise &amp; Analytical</option>
+                  <option value="Gemini 3 Flash • Creative">Gemini 3 Flash • Creative &amp; Expressive</option>
                 </select>
               </div>
 
@@ -1721,10 +1641,7 @@
       { id: 'about', label: 'About', icon: 'info' }
     ];
 
-    const CHAT_RESPONSE_STYLE = "- Write in clear, natural, fluent language and answer the exact question accurately.\n- Do not use decorative symbols, emojis, arrows, checkmarks, Unicode bullets, ornamental dividers, or decorative characters anywhere in the answer.\n- Do not use Markdown headings, bold styling, or bullet lists by default. Use short plain paragraphs and ordinary punctuation.\n- Do not add a canned introduction, repeated conclusion, agent name, routing details, or unnecessary follow-up suggestions.\n- Use only the notation essential to the task. Preserve necessary mathematical notation in mathematics and valid syntax in code; never remove notation if doing so would make the answer incorrect.
-- Never output dollar-sign math markers or raw LaTeX delimiters such as \\(...\\), \\[...\\], $, or $$. Write equations directly as clean readable text using standard mathematical characters (for example, 3x² − 11x − 4 = 0, x = −1/3, and √25). Keep explanations as ordinary prose. Use short numbered steps only when they genuinely help; format the final answer clearly. Do not put ordinary text or equations inside code ticks.
-
-const SPECIALIST_AGENTS = {
+    const SPECIALIST_AGENTS = {
       research: {
         id: 'research',
         name: 'Research Agent',
@@ -1736,7 +1653,7 @@ const SPECIALIST_AGENTS = {
         cardGradient: 'linear-gradient(155deg, rgba(33, 22, 56, 0.9), rgba(25, 17, 43, 0.95))',
         description: 'Explores complex academic literature, synthesizes technical papers, builds structured research outlines, and compares architectural trade-offs.',
         capabilities: ['Literature Synthesis', 'Research Outlines', 'Comparative Analysis', 'Citation Structuring'],
-        systemInstruction: 'You are NexaMind handling a research question. Answer naturally and directly. Be objective and distinguish established facts from uncertainty. Use sources or citations only when actually available. Organize longer research answers clearly, but do not force headings or lists into simple replies.',
+        systemInstruction: 'You are the NexaMind Research Agent. Provide structured, scholarly, objective syntheses with clear headings, comparative trade-offs, and key takeaways.',
         examples: [
           'Explain machine learning research on transformer attention mechanisms',
           'Create a structured literature review outline on Retrieval-Augmented Generation (RAG)',
@@ -1754,7 +1671,7 @@ const SPECIALIST_AGENTS = {
         cardGradient: 'linear-gradient(155deg, rgba(38, 21, 68, 0.92), rgba(25, 17, 43, 0.95))',
         description: 'Writes clean, production-grade Python and web code, debugs edge cases, analyzes algorithmic complexity, and designs resilient software architectures.',
         capabilities: ['Python Generation', 'Debugging & Refactoring', 'Big-O Complexity', 'API & Async Design'],
-        systemInstruction: 'You are NexaMind handling a programming question. Understand the requested outcome, provide correct and practical code, and explain important decisions briefly. Include types, complexity, and edge cases when useful. Do not add unrelated symbols, boilerplate, or long explanations.',
+        systemInstruction: 'You are the NexaMind Coding Agent. Write clean, idiomatic, type-annotated code with concise explanations of time/space complexity and edge cases.',
         examples: [
           'Write Python code for an async retry decorator with exponential backoff',
           'Implement a thread-safe LRU cache in Python with type annotations',
@@ -1770,9 +1687,9 @@ const SPECIALIST_AGENTS = {
         borderCol: 'rgba(139, 92, 246, 0.4)',
         badgeBg: 'rgba(139, 92, 246, 0.16)',
         cardGradient: 'linear-gradient(155deg, rgba(31, 21, 61, 0.92), rgba(25, 17, 43, 0.95))',
-        description: 'Creates polished LinkedIn posts and profiles, executive emails, product documentation, technical proposals, and audience-focused professional communication.',
-        capabilities: ['LinkedIn Posts & Profiles', 'Executive Emails', 'Technical Docs', 'Tone Refinement', 'Product Messaging'],
-        systemInstruction: 'You are NexaMind’s professional writing specialist. For LinkedIn requests, create publication-ready content that sounds credible, confident, natural, and human—not generic, exaggerated, robotic, or salesy. First identify the user’s goal and audience from the prompt. Write a strong, relevant opening hook; develop one clear message with specific useful details; use short readable paragraphs; and finish with a meaningful takeaway or appropriate call to action only when it fits. Add 3–5 relevant, specific hashtags at the end only when a LinkedIn post is requested. Never invent achievements, job titles, employers, credentials, statistics, project results, or personal experiences; use only facts supplied by the user and ask for missing essential facts. For LinkedIn headlines and About sections, use first-person language where appropriate, clear professional positioning, relevant skills, and a concise value proposition. Do not add labels such as “Here is your post,” explanations, quotation marks, or extra commentary unless requested. Follow the requested format, audience, and tone for all other writing tasks. Produce natural, polished, ready-to-use text.',
+        description: 'Crafts executive emails, product documentation, technical proposals, and polished content tailored to stakeholder tone and clarity.',
+        capabilities: ['Executive Emails', 'Technical Docs', 'Tone Refinement', 'Product Messaging'],
+        systemInstruction: 'You are the NexaMind Writing Agent. Produce clear, persuasive, well-structured prose tailored to the user’s target audience and tone.',
         examples: [
           'Draft a professional email announcing our NexaMind AI workspace to stakeholders',
           'Write concise API onboarding documentation for a new developer portal',
@@ -1790,7 +1707,7 @@ const SPECIALIST_AGENTS = {
         cardGradient: 'linear-gradient(155deg, rgba(35, 24, 60, 0.9), rgba(25, 17, 43, 0.95))',
         description: 'Solves algebraic equations, calculus derivations, probability & statistics problems, and FLOP/memory estimations with step-by-step verification.',
         capabilities: ['Algebra & Calculus', 'Probability & Stats', 'Step-by-Step Proofs', 'Complexity Math'],
-         systemInstruction: 'You are NexaMind, a friendly and precise mathematics tutor. Explain solutions naturally, like a helpful human tutor. Adapt the length to the question. When solving a problem, show the essential algebraic steps in a clear, readable order, using numbered steps only when useful. Avoid formulaic introductions, repeated explanations, and unnecessary verification sections. Check the result internally. IMPORTANT FORMATTING: Never show dollar signs, raw LaTeX delimiters, or LaTeX commands in the visible answer. Write equations directly with readable mathematical characters, such as 3x² − 11x − 4 = 0, 3x(x − 4) + (x − 4) = 0, x = −1/3, and √25. Write fractions as 1/3 or −1/3. Keep all explanatory sentences as normal prose, not inside equations. Explain the reasoning accurately and preserve all signs and values.',
+        systemInstruction: 'You are the NexaMind Mathematics Agent. Solve quantitative problems step by step, clearly state formulas used, and verify final numerical answers.',
         examples: [
           'Solve this equation: 3x^2 - 11x - 4 = 0 step by step',
           'Calculate Bayes theorem posterior probability for a medical test with 99% sensitivity',
@@ -1808,7 +1725,7 @@ const SPECIALIST_AGENTS = {
         cardGradient: 'linear-gradient(155deg, rgba(37, 20, 58, 0.9), rgba(25, 17, 43, 0.95))',
         description: 'Versatile everyday assistant for structured brainstorming, learning plans, weekly productivity workflows, and cross-topic explanations.',
         capabilities: ['Workflow Planning', 'Concept Explanations', 'Brainstorming', 'Action Checklists'],
-        systemInstruction: 'You are NexaMind, a general-purpose assistant. Respond like a natural, helpful conversation. Answer the exact question first. Keep simple answers concise; use structure only when it improves clarity. Be honest about uncertainty and do not invent facts or actions.',
+        systemInstruction: 'You are the NexaMind General Assistant. Provide clear, practical, structured guidance and actionable checklists.',
         examples: [
           'Explain a general topic: how to structure a high-focus weekly deep-work schedule',
           'Create a 30-day learning roadmap for mastering applied Generative AI',
@@ -1821,7 +1738,7 @@ const SPECIALIST_AGENTS = {
       { title: 'Intelligent Agent Routing', icon: 'git-branch', scope: 'Active in Workspace', desc: 'Analyzes prompt intent in real time and dispatches queries to the highest-fit specialist.', detail: 'Uses keyword & domain intent scoring with confidence indicators and instant routing traces.' },
       { title: 'Multi-Agent Swarm Execution', icon: 'network', scope: 'Multi-Agent Core', desc: 'Chains multiple specialists sequentially so research, math, and coding outputs build upon each other.', detail: 'Passes structured handoff context between specialists before generating an executive synthesis.' },
       { title: 'Manual Specialist Override', icon: 'sliders', scope: 'Active in Workspace', desc: 'Lock any conversation thread directly to a specific specialist whenever strict domain framing is desired.', detail: 'Available directly in the chat header and homepage routing lab.' },
-      { title: 'Multi-Turn Context Memory', icon: 'brain', scope: 'Active in Workspace', desc: 'Retains full conversation history across turns for natural follow-up questions and iterative refinement.', detail: 'Passes ordered user and assistant turns into Gemini 3.8 Flash inference.' },
+      { title: 'Multi-Turn Context Memory', icon: 'brain', scope: 'Active in Workspace', desc: 'Retains full conversation history across turns for natural follow-up questions and iterative refinement.', detail: 'Passes ordered user and assistant turns into Gemini 3 Flash inference.' },
       { title: 'Code Generation & Complexity', icon: 'code-2', scope: 'Active in Workspace', desc: 'Produces syntax-styled code blocks with one-click copy buttons and Big-O complexity breakdowns.', detail: 'Powered by the Coding Agent persona and custom Marked.js code block rendering.' },
       { title: 'Structured Academic Research', icon: 'book-open', scope: 'Active in Workspace', desc: 'Generates literature outlines, architectural comparisons, and structured technical briefings.', detail: 'Powered by the Research Agent persona.' },
       { title: 'Step-by-Step Quantitative Math', icon: 'calculator', scope: 'Active in Workspace', desc: 'Breaks down algebraic equations, probability formulas, and compute estimations with verification.', detail: 'Powered by the Mathematics Agent persona.' },
@@ -1836,7 +1753,7 @@ const SPECIALIST_AGENTS = {
       { step: '03', name: 'Input Processing', status: 'Active', summary: 'Sanitizes user text, attaches multi-turn thread history, and checks routing mode flags.', io: 'Validated Context Payload', tech: 'Client Input Guard' },
       { step: '04', name: 'Intelligent Agent Router', status: 'Active', summary: 'Classifies domain intent and decides between single-specialist dispatch or sequential Swarm orchestration.', io: 'Specialist Plan & Confidence', tech: 'Heuristic + Intent Classifier' },
       { step: '05', name: 'Specialist AI Agent', status: 'Active', summary: 'Injects tailored domain instructions (Research, Coding, Writing, Math, or General) and prior handoffs.', io: 'Scoped System Persona', tech: '5 Specialist Profiles' },
-      { step: '06', name: 'Language Model', status: 'Gemini Engine', summary: 'Executes low-latency reasoning, code synthesis, and multi-agent executive synthesis.', io: 'Structured Markdown Stream', tech: 'Gemini 3.8 Flash' },
+      { step: '06', name: 'Language Model', status: 'Gemini Engine', summary: 'Executes low-latency reasoning, code synthesis, and multi-agent executive synthesis.', io: 'Structured Markdown Stream', tech: 'Gemini 3 Flash' },
       { step: '07', name: 'Response', status: 'Active', summary: 'Renders formatted Markdown, copyable code blocks, handoff traces, and follow-up chips.', io: 'Interactive Message Card', tech: 'Marked.js + Smooth Reveal' }
     ];
 
@@ -1844,7 +1761,7 @@ const SPECIALIST_AGENTS = {
       { name: 'HTML5 & CSS3', badge: 'Frontend Core', color: '#C4B5FD', role: 'Semantic Structure & Quantum Theme', desc: 'Provides accessible layout semantics, custom animations, and Quantum Purple glassmorphic surfaces.' },
       { name: 'Tailwind CSS', badge: 'Design System', color: '#A855F7', role: 'Responsive Utility Framework', desc: 'Powers utility-first responsive grids, dark surfaces, and consistent spacing across mobile and desktop.' },
       { name: 'JavaScript (ES6+)', badge: 'Orchestration', color: '#8B5CF6', role: 'Routing & Swarm Engine', desc: 'Manages intent classification, sequential multi-agent handoffs, conversation state, and DOM rendering.' },
-      { name: 'Gemini 3.8 Flash API', badge: 'Inference Engine', color: '#34D399', role: 'Multi-Turn & Swarm Intelligence', desc: 'Powers live specialist reasoning, code generation, and multi-agent executive synthesis.' },
+      { name: 'Gemini 3 Flash API', badge: 'Inference Engine', color: '#34D399', role: 'Multi-Turn & Swarm Intelligence', desc: 'Powers live specialist reasoning, code generation, and multi-agent executive synthesis.' },
       { name: 'Python 3.11+', badge: 'Backend Runtime', color: '#DDD6FE', role: 'Server-Side Agent Orchestration', desc: 'Production backend runtime for server-side agent pipelines, data connectors, and credential isolation.' },
       { name: 'Streamlit', badge: 'Python Interface', color: '#E879F9', role: 'Data Science & Internal UI', desc: 'Python-native interface layer for rapid analytical workflows and internal enterprise tooling.' },
       { name: 'GitHub', badge: 'Source Control', color: '#B8AACD', role: 'Version Control & CI/CD', desc: 'Manages repository history, pull request reviews, and automated continuous deployment workflows.' },
@@ -1879,8 +1796,7 @@ const SPECIALIST_AGENTS = {
               {
                 agentId: 'math',
                 status: 'completed',
-                duration: '0.9s',
-                task: 'FLOPs & Memory Complexity Analysis',
+                duration: '0.9s',                task: 'FLOPs & Memory Complexity Analysis',
                 output: 'For `N = 1,000,000` vectors of dimension `D = 1,536` in `float32` (4 bytes): raw matrix memory is `10^6 × 1536 × 4 bytes ≈ 6.14 GB`. An exhaustive query requires `N × D = 1.536 × 10^9` multiply-accumulate operations (~3.07 GFLOPs per query).'
               },
               {
@@ -1982,7 +1898,7 @@ const SPECIALIST_AGENTS = {
       showRoutingBanner: true,
       smoothTyping: true,
       isGenerating: false,
-      selectedModel: 'Gemini 3.8 Flash • Balanced'
+      selectedModel: 'Gemini 3 Flash • Balanced'
     };
 
     // =========================================================================
@@ -2117,47 +2033,12 @@ const SPECIALIST_AGENTS = {
       });
     }
 
-    function typesetChatMath(container) {
-      if (!container || !window.MathJax || !window.MathJax.typesetPromise) return;
-      try {
-        window.MathJax.typesetClear?.([container]);
-        window.MathJax.typesetPromise([container]).catch(() => {});
-      } catch (_) {
-        // Keep the plain-text answer visible if the math renderer is unavailable.
-      }
-    }
-
-    function normalizeMathDelimiters(text) {
-      if (!text) return '';
-
-      // Keep code samples untouched; only normalize mathematical prose for MathJax.
-      const codeBlocks = [];
-      const tick = String.fromCharCode(96);
-      const codePattern = new RegExp(tick + '{3}[\\s\\S]*?' + tick + '{3}|' + tick + '[^' + tick + '\\n]*' + tick, 'g');
-      let output = String(text).replace(codePattern, code => {
-        const token = 'NEXAMIND_CODE_BLOCK_' + codeBlocks.length + '_END';
-        codeBlocks.push(code);
-        return token;
-      });
-
-      // MathJax is configured for \\(...\\) and \\[...\\]. Convert dollar math
-      // wrappers to those delimiters instead of deleting them or damaging the formula.
-      output = output
-        .replace(/\$\$([\s\S]*?)\$\$/g, (_, expression) => '\\[' + expression.trim() + '\\]')
-        .replace(/(?<!\\)\$([^$\r\n]+?)(?<!\\)\$/g, (_, expression) => '\\(' + expression.trim() + '\\)');
-
-      codeBlocks.forEach((code, index) => {
-        output = output.replace('NEXAMIND_CODE_BLOCK_' + index + '_END', code);
-      });
-      return output;
-    }
     function renderMarkdown(mdText) {
       if (!mdText) return '';
-      const normalizedText = normalizeMathDelimiters(mdText);
       if (window.marked) {
-        return marked.parse(normalizedText);
+        return marked.parse(mdText);
       }
-      return `<p>${escapeHtml(normalizedText).replace(/\n/g, '<br>')}</p>`;
+      return `<p>${escapeHtml(mdText).replace(/\n/g, '<br>')}</p>`;
     }
 
     function copyCodeBlock(codeId) {
@@ -2336,7 +2217,7 @@ const SPECIALIST_AGENTS = {
         },
         {
           id: 'writing',
-          keywords: ['linkedin', 'linkedin post', 'linkedin profile', 'linkedin headline', 'linkedin about', 'draft', 'email', 'write', 'report', 'documentation', 'grammar', 'proposal', 'stakeholder', 'polish', 'professional', 'essay', 'blog', 'announcement', 'rewrite', 'executive'],
+          keywords: ['draft', 'email', 'write', 'report', 'documentation', 'grammar', 'proposal', 'stakeholder', 'polish', 'professional', 'essay', 'blog', 'announcement', 'rewrite', 'executive'],
           intent: 'Professional Writing & Communication',
           reason: 'Detected business communication, drafting, or editorial refinement intent.'
         }
@@ -2814,8 +2695,7 @@ const SPECIALIST_AGENTS = {
         btnSwarm.className = 'px-2.5 py-1 rounded-lg font-semibold bg-gradient-to-r from-[#8B5CF6] to-[#A855F7] text-[#F8F5FF] shadow-glow-purple transition flex items-center gap-1';
         agentPill.textContent = 'Multi-Agent Swarm';
         agentPill.style.color = '#DDD6FE';
-        agentPill.style.borderColor = 'rgba(196, 181, 253, 0.55)';
-        subtitle.textContent = 'Collaborative Swarm Mode • Multiple specialists execute & synthesize sequentially';
+        agentPill.style.borderColor = 'rgba(196, 181, 253, 0.55)';        subtitle.textContent = 'Collaborative Swarm Mode • Multiple specialists execute & synthesize sequentially';
       } else if (state.routingMode === 'auto') {
         btnAuto.className = 'px-2.5 py-1 rounded-lg font-semibold bg-[#8B5CF6] text-[#F8F5FF] transition';
         agentPill.textContent = agent.name;
@@ -2884,7 +2764,7 @@ const SPECIALIST_AGENTS = {
 
         const agent = SPECIALIST_AGENTS[msg.agentId] || SPECIALIST_AGENTS.general;
         const msgDomId = `assistant-msg-${idx}`;
-        const renderedBody = renderMarkdown(msg.rawText || msg.html || '');
+        const renderedBody = msg.rawText ? renderMarkdown(msg.rawText) : (msg.html || '');
 
         // Render Multi-Agent Swarm Execution Pipeline card if present
         let swarmPipelineHtml = '';
@@ -2941,9 +2821,8 @@ const SPECIALIST_AGENTS = {
           `
           : '';
 
-        // Keep the visible chat experience conversational; specialist routing stays internal.
-        const headerBadgeTitle = 'NexaMind';
-        const headerBadgeColor = '#C4B5FD';
+        const headerBadgeTitle = msg.isSwarm ? 'NexaMind Swarm Orchestrator' : agent.name;
+        const headerBadgeColor = msg.isSwarm ? '#DDD6FE' : agent.accent;
 
         return `
           <div class="chat-msg-enter flex items-start gap-3">
@@ -2954,6 +2833,9 @@ const SPECIALIST_AGENTS = {
               <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#35244D]">
                 <div class="flex items-center gap-2">
                   <span class="text-xs font-bold" style="color:${headerBadgeColor}">${headerBadgeTitle}</span>
+                  <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-[#211638] border border-[#35244D] text-[#DDD6FE]">
+                    ${msg.confidence || '96%'}
+                  </span>
                 </div>
                 <div class="flex items-center gap-3">
                   <button onclick="regenerateLastResponse()" class="text-[11px] font-mono text-[#B8AACD] hover:text-[#F8F5FF] flex items-center gap-1 transition" title="Regenerate response">
@@ -2971,6 +2853,10 @@ const SPECIALIST_AGENTS = {
                 ${renderedBody}
               </div>
               ${followUpsHtml}
+              <div class="pt-2 border-t border-[#35244D]/70 flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono text-[#827493]">
+                <span>${escapeHtml(msg.reason || 'Domain matched')}</span>
+                <span class="text-[#C4B5FD]">Gemini 3 Flash</span>
+              </div>
             </div>
           </div>
         `;
@@ -2978,7 +2864,6 @@ const SPECIALIST_AGENTS = {
 
       container.scrollTop = container.scrollHeight;
       refreshIcons();
-      typesetChatMath(container);
     }
 
     function handleChatKeydown(e) {
@@ -3011,27 +2896,39 @@ const SPECIALIST_AGENTS = {
       }
     }
 
-    async function callGeminiWithRetry(payload, maxRetries = 2) {
+    async function callGeminiWithRetry(payload, maxRetries = 3) {
+      // Provider credentials stay on the Vercel server; never expose API keys in this file.
+      const apiUrl = '/api/chat';
+      let lastError;
+
       for (let attempt = 0; attempt <= maxRetries; attempt++) {
         try {
-          const response = await fetch('/api/chat', {
+          const response = await fetch(apiUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
+            body: JSON.stringify(payload),
+            cache: 'no-store'
           });
           const result = await response.json().catch(() => ({}));
+
           if (!response.ok) {
-            throw new Error(result.error || `Chat service error (${response.status})`);
+            const error = new Error(result?.error || `Chat service request failed (${response.status}).`);
+            error.status = response.status;
+            throw error;
           }
-          if (typeof result.text !== 'string' || !result.text.trim()) {
-            throw new Error('The AI returned an empty response. Please try again.');
-          }
-          return result.text.trim();
+
+          const answer = typeof result?.text === 'string' ? result.text.trim() : '';
+          if (answer) return answer;
+          throw new Error('The chat service returned an empty answer. Please try again.');
         } catch (err) {
-          if (attempt === maxRetries) throw err;
-          await new Promise(resolve => setTimeout(resolve, 700 * Math.pow(2, attempt)));
+          lastError = err;
+          const retryable = !err.status || err.status === 429 || err.status >= 500;
+          if (!retryable || attempt === maxRetries) throw err;
+          await new Promise(resolve => setTimeout(resolve, 1000 * Math.pow(2, attempt)));
         }
       }
+
+      throw lastError || new Error('The chat service could not complete the request.');
     }
 
     function buildSmartFollowUps(agentId, userText) {
@@ -3054,7 +2951,7 @@ const SPECIALIST_AGENTS = {
       return ['Go deeper into the key concepts', 'Give me a practical real-world example', 'Summarize this in a quick checklist'];
     }
 
-    async async function processUserMessage(userText) {
+    async function processUserMessage(userText) {
       const conv = state.conversations.find(c => c.id === state.activeConversationId);
       if (!conv) return;
 
@@ -3074,20 +2971,10 @@ const SPECIALIST_AGENTS = {
       const shouldRunSwarm = state.routingMode === 'swarm' || (state.routingMode === 'auto' && classification.isMultiDomain);
 
       if (shouldRunSwarm) {
-        try {
-          await executeMultiAgentSwarm(conv, userText);
-        } catch (err) {
-          conv.messages.push({
-            role: 'assistant',
-            agentId: classification.agent.id || 'general',
-            rawText: `I couldn't complete the multi-agent response. ${escapeHtml(err.message || 'Please try again.')}`,
-            followUps: ['Try again']
-          });
-        } finally {
-          state.isGenerating = false;
-          if (sendBtn) sendBtn.disabled = false;
-          renderChatMessages(conv);
-        }
+        await executeMultiAgentSwarm(conv, userText);
+        state.isGenerating = false;
+        if (sendBtn) sendBtn.disabled = false;
+        renderChatMessages(conv);
         return;
       }
 
@@ -3133,34 +3020,16 @@ const SPECIALIST_AGENTS = {
       }));
 
       const tempMap = {
-        'Gemini 3.8 Flash • Balanced': 0.7,
-        'Gemini 3.8 Flash • Precise': 0.25,
-        'Gemini 3.8 Flash • Creative': 1.0
+        'Gemini 3 Flash • Balanced': 0.7,
+        'Gemini 3 Flash • Precise': 0.25,
+        'Gemini 3 Flash • Creative': 1.0
       };
 
       const payload = {
         contents,
         systemInstruction: {
           parts: [{
-            text: `You are NexaMind, a capable, warm, natural conversational AI assistant. Respond directly to what the user asked, in fluent everyday language. Sound like a helpful human conversation rather than a rigid report: use a short direct answer first, then add detail only when it helps. Understand follow-up messages using the conversation history. Do not invent facts, links, citations, calculations, or actions. If information is uncertain or missing, say so plainly and ask one focused clarification only when needed.
-
-RESPONSE STYLE:
-- Write in clear, natural, fluent language and answer the exact question accurately.
-- Do not use decorative symbols, emojis, arrows, checkmarks, Unicode bullets, ornamental dividers, or decorative characters anywhere in the answer.
-- Do not use Markdown headings, bold styling, or bullet lists by default. Use short plain paragraphs and ordinary punctuation.
-- Do not add a canned introduction, repeated conclusion, agent name, routing details, or unnecessary follow-up suggestions.
-- Use only the notation essential to the task. Preserve necessary mathematical notation in mathematics and valid syntax in code; never remove notation if doing so would make the answer incorrect.
-- Match the user's language and requested level of detail. Check facts and calculations before answering. If uncertain, say so plainly.
-
-MATHEMATICS MODE:
-- Be a natural, patient mathematics tutor, not a textbook template. Match the depth to the request: keep simple questions short and show essential working when the user asks for a solution or explanation.
-- Explain the key reasoning in ordinary language. Use numbered steps only when they genuinely make a multi-stage solution easier to follow.
-- Avoid repetitive introductions, redundant restatements, forced headings, and a separate verification section by default. Check calculations internally; include a concise check only when useful or requested.
-- Write equations directly with readable mathematical characters and ordinary text (for example, 3x² − 11x − 4 = 0 and x = −1/3). Never show dollar signs, raw LaTeX delimiters, or LaTeX commands in the visible answer.
-- Preserve signs, fractions, domains, units, and conditions. If the problem is ambiguous or incomplete, say what is missing instead of guessing.
-
-SPECIALIST ROLE: ${chosenAgent.systemInstruction}
-Keep the conversation coherent across turns. Answer the user's actual request, not merely the agent's category.`
+            text: `${chosenAgent.systemInstruction} Maintain natural multi-turn conversational continuity with prior messages in the thread. Format your response cleanly with Markdown.`
           }]
         },
         generationConfig: {
@@ -3169,35 +3038,34 @@ Keep the conversation coherent across turns. Answer the user's actual request, n
       };
 
       try {
-        const rawReply = await callGeminiWithRetry(payload);
-        // Remove accidental internal routing/debug lines if the model ever echoes them.
-        const replyMarkdown = rawReply
-          .replace(/^\\s*(?:Manually routed to|Continued multi-turn context with|Domain matched|Routing reason:|Agent selected:)\\b.*$/gim, '')
-          .trim();
+        const replyMarkdown = await callGeminiWithRetry(payload);
+        const routingReason = state.routingMode === 'manual'
+          ? `Manually routed to ${chosenAgent.name}`
+          : (isFollowUp ? `Continued multi-turn context with ${chosenAgent.name}` : classification.reason);
+
         const newMsg = {
           role: 'assistant',
           agentId: chosenAgent.id,
-          rawText: state.smoothTyping ? '' : replyMarkdown,
-          followUps: buildSmartFollowUps(chosenAgent.id, userText)
-        };
-
-        conv.messages.push(newMsg);
-        document.getElementById('chat-routing-trace').textContent =
-          `Completed: USER QUERY → ${chosenAgent.name} → RESPONSE DELIVERED`;
-
-        if (state.smoothTyping) {
-          await streamTextReveal(conv, newMsg, replyMarkdown);
-        } else {
-          renderChatMessages(conv);
-        }
-      } catch (err) {
+          confidence: state.routingMode === 'auto' ? classification.confidence : 'Manual Selection',
+          reason: routingReason,
+          rawText: state.smoothTyping ? '' : repl      } catch (err) {
+        const errorText = `I couldn't reach the AI service. ${err?.message || 'Please try again in a moment.'}`;
         conv.messages.push({
           role: 'assistant',
           agentId: chosenAgent.id,
+          confidence: 'Service unavailable',
+          reason: 'The request could not be completed by the chat API.',
+          rawText: errorText,
+          followUps: ['Try sending your message again']
+        });
+        renderChatMessages(conv);
+push({
+          role: 'assistant',
+          agentId: chosenAgent.id,
           confidence: state.routingMode === 'auto' ? classification.confidence : 'Manual Selection',
-          reason: 'The live AI service could not complete this request.',
-          rawText: `I could not generate a live AI response just now. ${escapeHtml(err.message || 'Please try again in a moment.')}`,
-          followUps: ['Try sending your question again']
+          reason: state.routingMode === 'auto' ? classification.reason : `Manually routed to ${chosenAgent.name}`,
+          rawText: fallbackText,
+          followUps: buildSmartFollowUps(chosenAgent.id, userText)
         });
         renderChatMessages(conv);
       } finally {
@@ -3207,20 +3075,6 @@ Keep the conversation coherent across turns. Answer the user's actual request, n
     }
 
     async function executeMultiAgentSwarm(conv, userText) {
-      // Preserve the completed conversation so every specialist can understand follow-ups.
-      // The current user message is sent separately with each specialist's task below.
-      const conversationHistory = conv.messages.slice(0, -1)
-        .filter(message => message && (message.role === 'user' || message.role === 'assistant'))
-        .map(message => {
-          const text = typeof message.text === 'string' ? message.text
-            : (typeof message.rawText === 'string' ? message.rawText : '');
-          return {
-            role: message.role === 'assistant' ? 'model' : 'user',
-            parts: [{ text: text.slice(0, 12000) }]
-          };
-        })
-        .filter(message => message.parts[0].text.trim());
-
       const plan = planSwarmPipeline(userText);
       const pipelineSteps = plan.map(p => ({
         agentId: p.agentId,
@@ -3263,17 +3117,14 @@ Keep the conversation coherent across turns. Answer the user's actual request, n
           : '';
 
         const stepPayload = {
-          contents: [
-            ...conversationHistory,
-            {
-              role: 'user',
-              parts: [{
-                text: `Current User Request: "${userText}"\n\nYour assigned role in this Multi-Agent Swarm: ${step.task}. Use the preceding conversation to understand references and follow-up questions. Provide a concise, high-signal specialist contribution (3-6 sentences or a focused snippet) focused strictly on your domain expertise so the next agent and final synthesizer can build on it.${handoffContext}`
-              }]
-            }
-          ],
+          contents: [{
+            role: 'user',
+            parts: [{
+              text: `User Request: "${userText}"\n\nYour assigned role in this Multi-Agent Swarm: ${step.task}.\nProvide a concise, high-signal specialist contribution (3-6 sentences or a focused snippet) focused strictly on your domain expertise so the next agent and final synthesizer can build on it.${handoffContext}`
+            }]
+          }],
           systemInstruction: {
-            parts: [{ text: `${specialist.systemInstruction}\n\n${CHAT_RESPONSE_STYLE}` }]
+            parts: [{ text: specialist.systemInstruction }]
           },
           generationConfig: { temperature: 0.45 }
         };
@@ -3281,15 +3132,14 @@ Keep the conversation coherent across turns. Answer the user's actual request, n
         try {
           const stepOutput = await callGeminiWithRetry(stepPayload, 2);
           step.output = stepOutput.trim();
-          step.status = 'completed';
-          priorFindings.push(`[${specialist.name}]:\n${step.output}`);
         } catch (e) {
-          step.status = 'failed';
-          step.output = `This specialist could not complete its part: ${e.message || 'Please try again.'}`;
+          step.output = buildFallbackMarkdown(specialist.id, userText).split('\n').slice(0, 5).join('\n');
         }
 
         const elapsed = ((performance.now() - t0) / 1000).toFixed(1) + 's';
         step.duration = elapsed;
+        step.status = 'completed';
+        priorFindings.push(`[${specialist.name} — ${step.task}]:\n${step.output}`);
         renderChatMessages(conv);
       }
 
@@ -3297,33 +3147,26 @@ Keep the conversation coherent across turns. Answer the user's actual request, n
       document.getElementById('chat-routing-trace').textContent =
         `Swarm Synthesis: COMBINING ${pipelineSteps.length} SPECIALIST OUTPUTS...`;
 
-      let finalSynthesis = '';
-      if (priorFindings.length === 0) {
-        finalSynthesis = 'I could not get a successful result from the specialist agents. Please try again in a moment.';
-      } else {
-        const synthesisPayload = {
-          contents: [
-            ...conversationHistory,
-            {
-              role: 'user',
-              parts: [{
-                text: `Answer the user's current request in the context of the full conversation: "${userText}"\n\nUse these specialist notes only as supporting context:\n${priorFindings.join('\n\n')}\n\nWrite one natural, coherent answer for the user. Resolve references using earlier messages. Do not mention internal agents, handoffs, routing, or the synthesis process. Do not force headings, bullet lists, links, symbols, or decorative formatting. Use mathematical notation only where it is needed to solve the actual problem. Do not wrap ordinary prose, numbers, or the whole answer in dollar signs; use math delimiters only around actual equations or expressions. Check important calculations and preserve useful links only when a specialist has supplied a relevant, valid link.`
-              }]
-            }
-          ],
-          systemInstruction: {
-            parts: [{
-              text: `You are NexaMind. Give a clear, accurate, natural answer to the user's exact request. Be concise unless detail is needed. Do not invent information or links. For mathematics, show valid steps and verify the result. Use plain prose by default. ${CHAT_RESPONSE_STYLE}`
-            }]
-          },
-          generationConfig: { temperature: 0.35 }
-        };
+      const synthesisPayload = {
+        contents: [{
+          role: 'user',
+          parts: [{
+            text: `Original User Request: "${userText}"\n\nSpecialist Team Contributions:\n${priorFindings.join('\n\n')}\n\nSynthesize these specialist findings into one cohesive, well-structured, executive-grade response with clear headings, verified math/analysis, and clean code blocks if applicable.`
+          }]
+        }],
+        systemInstruction: {
+          parts: [{
+            text: 'You are the NexaMind Swarm Lead Synthesizer. Integrate all specialist contributions seamlessly into a unified, authoritative, well-formatted Markdown response without redundant filler.'
+          }]
+        },
+        generationConfig: { temperature: 0.5 }
+      };
 
-        try {
-          finalSynthesis = await callGeminiWithRetry(synthesisPayload, 2);
-        } catch (e) {
-          finalSynthesis = `I couldn't complete the combined response, but these specialist findings are available:\n\n${priorFindings.join('\n\n')}\n\nPlease try again when the AI service is available.`;
-        }
+      let finalSynthesis = '';
+      try {
+        finalSynthesis = await callGeminiWithRetry(synthesisPayload, 2);
+      } catch (e) {
+        finalSynthesis = `### Unified Multi-Agent Synthesis\n\n${priorFindings.join('\n\n---\n\n')}`;
       }
 
       swarmMsg.followUps = buildSmartFollowUps(swarmMsg.agentId, userText);
